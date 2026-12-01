@@ -105,3 +105,5 @@
 - [2026-12-01 11:30] v0.11 | 版本发布 | PM | 产出作业提交包 2026210406-何继文-缺口挖掘助手/：01/02/03 原样复制；04 合并生成《04-PRD（含所有版本）.md》（v0.2 主体 + v0.1 全文 + 变更记录表）；05-原型/ 含 prototype v0.1/v0.2/v0.3 三版快照 + 05-试用脚本.md + 试用记录与说明.md + 6 张 Chrome 真实渲染截图；06-MVP/ 含 app 源码 + run_app.py + requirements.txt + README.md + 测试报告.md；过程证据/ 含 dialog.md + CHANGELOG.md + 06-开发计划.md；另建根 README.md 与 .gitignore（排除 data/、__pycache__/、.claude/、提交包目录） | 附录A 交付清单 | 提交包各文件、README.md、.gitignore | 推送 GitHub 并交付 | 已确认
 
 - [2026-12-01 11:30] v0.11 | 失败与阻塞 | PM | GitHub 推送受阻：git 直连 github.com:443 被重置（api.github.com 可达、gh 建仓已成功），.gitconfig 配置的代理 127.0.0.1:7890 当前未监听。仓库 JewinHe/literature-gap-assistant 已创建，仅剩 push 未完成。待用户启动代理后重试 | 网络诊断（curl/git 实测） | 无（远程仓库已建） | 用户启动代理后重试 git push | 待确认
+
+- [2026-12-01 11:35] v0.11 | 版本发布 | PM | GitHub 推送完成：代理 127.0.0.1:7890 就绪，git push 成功，仓库 https://github.com/JewinHe/literature-gap-assistant（public）main 分支上线，含全部源码/文档/决策台账/版本快照 | 网络恢复 | 远程仓库 main（commit d175b1e） | 交付链接已写入 06-MVP/README.md | 已确认
