@@ -113,3 +113,5 @@
 - [2026-12-01 13:36] v0.4 | 范围变更 | 用户 ↔ PM | 范围确认：把 app/static/index.html（MVP v0.10）多轮 UI 修复回填到原型 prototype.html，升 v0.4；不改变原型的模拟（Mock）演示性质与主线逻辑。回填内容：emoji→SVG、眼睛按钮、流光动画、合成阶段 spinner、会话文案、登录不披露账号规则、暂停提示、导出文件名时间戳 | 用户提示词 | prototype.html、CHANGELOG.md、提交包 05-原型/ | 执行回填并升版 | 已确认
 
 - [2026-12-01 13:36] v0.4 | 版本发布 | PM | prototype.html 升级 v0.4（同步 MVP v0.10 UI）：17 个内联 SVG 替换 emoji、登录/配Key 密码眼睛按钮、进度条双层流光、合成阶段 spinner、会话文案「同一账号=同一会话」、登录错误与脚注删除账号规则披露、暂停提示注明与导航无关、导出模拟提示加时间戳、徽标标题 v0.4。v0.3 已快照 versions/prototype_v0.3_1201.html；提交包 05-原型/ 已同步 v0.4 与四版快照并重生成 6 张截图 | 用户提示词 | prototype.html、versions/prototype_v0.3_1201.html、CHANGELOG.md、提交包 05-原型/ | 提交 GitHub | 已确认
+
+- [2026-12-01 14:12] v0.4 | 范围变更 | 用户 → PM | 用户指出作业缺少「github 临时公网链接」交付物。补齐：在 06-MVP/ 新增独立文件 `github临时公网链接.md`（仓库地址 + 可见性 + 内容清单），满足附录A「github 临时公网链接 + README + 测试报告」三件套 | 用户反馈 | 提交包 06-MVP/github临时公网链接.md | 提交 | 已确认
