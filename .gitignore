@@ -1,0 +1,16 @@
+# 运行时数据与测试上传（含 app.db、上传的论文 PDF、抽取文本）
+data/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# Claude Code 工具配置（非作业交付物）
+.claude/
+
+# 打包提交目录（本地交付物，与仓库源码重复）
+2026210406-何继文-缺口挖掘助手/
+
+# 临时脚本与产物
+_make_shots.py
+_shots_tmp/

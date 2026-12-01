@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文献缺口分析工具</title>
+<style>
+:root{--primary:#7c3aed;--primary-dark:#5b21b6;--primary-glow:rgba(124,58,237,.35);--bg:#0f0a1e;--bg2:#160f2b;--card:#1c1433;--card2:#241a44;--border:#3b2a63;--text:#ece8f7;--muted:#a99fd0;--success:#4ade80;--danger:#f87171;--warn:#fbbf24;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#2a1b55 0%,var(--bg) 55%) fixed,var(--bg);color:var(--text);line-height:1.6}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.container{max-width:960px;margin:0 auto;padding:24px 16px}
+header{background:rgba(22,15,43,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 0;position:sticky;top:0;z-index:10}
+header .inner{max-width:960px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:center;width:100%}
+.logo{font-weight:700;font-size:17px;color:#c4b5fd;letter-spacing:.5px}
+.badge{font-size:12px;background:#2e1065;color:#c4b5fd;padding:2px 8px;border-radius:99px;border:1px solid #4c1d95}
+.btn{display:inline-block;padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:15px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;transition:box-shadow .15s,transform .1s;text-decoration:none;box-shadow:0 0 0 0 var(--primary-glow)}
+.btn:hover{box-shadow:0 0 18px 4px var(--primary-glow)}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.secondary:hover{background:var(--card2);box-shadow:none}
+.btn.small{padding:6px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.card{background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px;margin-bottom:20px}
+.card h2{font-size:18px;margin-bottom:14px;color:#d8ccff}
+.muted{color:var(--muted);font-size:14px}
+input[type=text],input[type=password],select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin:6px 0;background:#140e28;color:var(--text)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+input[type=file]{padding:8px}
+input::placeholder{color:#6b5f96}
+label{font-size:14px;font-weight:600}
+.step-bar{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;text-align:center;font-size:12px;color:var(--muted);padding:8px 4px;background:var(--card);border:1px solid var(--border);border-radius:8px;min-width:90px}
+.step.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;border-color:var(--primary);box-shadow:0 0 12px 2px var(--primary-glow)}
+.drop{border:2px dashed var(--border);border-radius:var(--radius);padding:36px;text-align:center;background:var(--card);cursor:pointer;transition:border .15s,box-shadow .15s}
+.drop:hover{border-color:var(--primary);box-shadow:0 0 14px 0 var(--primary-glow)}
+.filelist{margin-top:14px}
+.filerow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--card);font-size:13px}
+.filerow .num{font-weight:700;color:#a78bfa;min-width:34px}
+.filerow .name{flex:1;word-break:break-all}
+.status{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.status.ok{background:#14532d;color:#86efac}
+.status.bad{background:#7f1d1d;color:#fca5a5}
+.tips{background:rgba(124,58,237,.12);border:1px solid rgba(139,92,246,.4);border-radius:8px;padding:12px 14px;font-size:13px;color:#c4b5fd;margin:12px 0}
+.term{border-bottom:1px dotted #a78bfa;cursor:help;position:relative}
+.term:hover::after{content:attr(data-def);position:absolute;left:0;bottom:130%;background:#0f0a1e;color:#e9d5ff;border:1px solid var(--primary);padding:8px 12px;border-radius:8px;font-size:12px;width:260px;z-index:99;white-space:normal;line-height:1.5;box-shadow:0 0 12px var(--primary-glow)}
+.progress{background:#241a44;border-radius:99px;height:8px;overflow:hidden;margin:10px 0}
+.progress .fill{background:linear-gradient(90deg,#8b5cf6,#c084fc);height:100%;width:0;transition:width .4s;box-shadow:0 0 8px var(--primary-glow)}
+.summary-stream{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:14px;background:var(--card)}
+.sum-item{border-bottom:1px solid var(--border);padding:10px 0;font-size:14px}
+.sum-item:last-child{border-bottom:none}
+.sum-item .ph{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card2);color:#c4b5fd}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:#2e1065;color:#c4b5fd;margin-left:6px;border:1px solid #4c1d95}
+.gap-item,.topic-item{border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--card)}
+.gap-item .ev{font-size:13px;color:#a78bfa;cursor:pointer;margin-top:6px;display:inline-block}
+.gap-item .ev:hover{text-decoration:underline;color:#c4b5fd}
+.gap-item .quote{font-size:12px;color:var(--muted);background:var(--bg2);border-left:3px solid var(--primary);padding:6px 10px;margin-top:6px;border-radius:0 6px 6px 0}
+.disclaimer{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:#fde68a;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.taskrow{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;background:var(--card);cursor:pointer;gap:12px}
+.taskrow:hover{border-color:var(--primary)}
+.taskrow .chain{font-size:12px;color:var(--muted);margin-top:3px}
+.taskrow .right{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.demo-panel{background:rgba(217,70,239,.08);border:1px dashed #a855f7;border-radius:8px;padding:12px;margin:16px 0;font-size:13px;color:#e9d5ff}
+.demo-panel label{font-weight:400;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f0a1e;color:#e9d5ff;border:1px solid var(--primary);padding:12px 24px;border-radius:8px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s;max-width:90%;box-shadow:0 0 16px var(--primary-glow);pointer-events:none}
+.toast.show{opacity:1}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.login-box{background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);border:1px solid var(--border);border-radius:14px;padding:40px 38px;width:400px;max-width:92vw;box-shadow:0 0 40px rgba(124,58,237,.25)}
+.login-box h1{font-size:20px;color:#c4b5fd;margin-bottom:4px}
+.login-note{background:rgba(251,191,36,.1);color:#fde68a;font-size:12px;border-radius:6px;padding:8px 10px;margin:10px 0;border:1px solid rgba(251,191,36,.3)}
+.footer-note{font-size:12px;color:var(--muted);text-align:center;padding:20px}
+.timeline{font-size:13px;color:var(--muted);margin:8px 0}
+.kv{display:flex;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.kv b{color:var(--text)}
+.err-banner{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.45);color:#fca5a5;border-radius:8px;padding:10px 14px;font-size:13px;margin:10px 0;display:none;white-space:pre-wrap}
+.err-banner.show{display:block}
+.ok-banner{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.45);color:#86efac;border-radius:8px;padding:10px 14px;font-size:13px;margin:10px 0;display:none;white-space:pre-wrap}
+.ok-banner.show{display:block}
+.warn-banner{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:8px;padding:10px 14px;font-size:13px;margin:10px 0;display:none}
+.warn-banner.show{display:block}
+.chain{font-size:12px;color:var(--muted);margin-top:4px}
+.checkline{font-size:13px;margin:4px 0}
+.user-chip{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.user-chip b{color:#c4b5fd}
+.hero-card{border:1px solid var(--primary);background:linear-gradient(135deg,rgba(124,58,237,.25) 0%,rgba(109,40,217,.12) 60%,var(--card) 100%);box-shadow:0 0 24px rgba(124,58,237,.3);position:relative;overflow:hidden}
+.hero-card::before{content:"";position:absolute;top:-50%;left:-50%;width:60%;height:200%;background:radial-gradient(closest-side,rgba(196,181,253,.15),transparent);pointer-events:none}
+.hero-btn{font-size:17px;padding:14px 34px;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--primary-glow)}50%{box-shadow:0 0 22px 6px var(--primary-glow)}}
+.hidden{display:none!important}
+.quota-line{font-size:13px;color:#c4b5fd;background:rgba(124,58,237,.12);border:1px solid rgba(139,92,246,.35);border-radius:8px;padding:8px 12px;margin-top:12px}
+.mini-note{font-size:12px;color:var(--muted);margin-top:6px}
+.resume-box{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);border-radius:8px;padding:14px;margin-top:12px;display:none}
+.resume-box.show{display:block}
+.resume-box h3{font-size:15px;color:#fca5a5;margin-bottom:8px}
+.report-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.sample-banner{background:rgba(168,85,247,.15);border:1px dashed #a855f7;color:#e9d5ff;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+.sample-banner.show{display:block}
+.warn-list{margin:6px 0 0 18px;font-size:13px;color:#fde68a}
+.warn-list li{margin:3px 0}
+.loading-dot{display:inline-block;width:10px;height:10px;border:2px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+a{color:#c4b5fd}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- ============ 页1：登录 ============ -->
+<div id="page-login" class="page active">
+<div class="center">
+<div class="login-box">
+<h1>📚 文献缺口分析工具</h1>
+<p class="muted">上传你的文献，AI 帮你找出研究缺口与选题方向</p>
+<div class="login-note">⚠️ 测试账号演示环境：内置账号 <b>admin</b> / <b>user</b>，密码为用户名后加 123（如 user123）。</div>
+<form id="login-form">
+<label>用户名</label>
+<input type="text" id="login-user" placeholder="请输入用户名" autocomplete="username">
+<label>密码</label>
+<input type="password" id="login-pass" placeholder="请输入密码" autocomplete="current-password">
+<div class="err-banner" id="login-err"></div>
+<button class="btn" type="submit" id="login-btn" style="width:100%;margin-top:14px">登录</button>
+</form>
+<p class="muted" style="font-size:12px;margin-top:16px;line-height:1.8">本工具免注册，使用内置账号登录。<br>任务归属当前会话：与他人共用账号也互不可见。</p>
+</div>
+</div>
+</div>
+
+<!-- ============ 页2：首屏 ============ -->
+<div id="page-home" class="page">
+<header><div class="inner"><span class="logo">📚 文献缺口分析工具</span><span class="user-chip">👤 <b id="hdr-user">user</b> · <span class="badge">MVP v0.1</span> <button class="btn secondary small" onclick="logout()">退出登录</button></span></div></header>
+<div class="container">
+<div class="card">
+<h2>👋 欢迎回来，<span id="home-user">user</span></h2>
+<p class="muted">任务归属当前<b>会话</b>——与他人共用账号也互不可见（PRD §二）。</p>
+<div class="quota-line" id="quota-line">正在加载今日额度…</div>
+</div>
+<div class="card hero-card">
+<h2 style="font-size:22px;color:#e9d5ff">🚀 开始新分析</h2>
+<p class="muted" style="margin-bottom:18px">上传 ≤20 篇中英文论文 PDF → 配置你的 API Key → 获得<span class="term" data-def="研究缺口：现有文献尚未充分研究或解决的问题，是选题的源头。">研究缺口</span>与选题建议报告</p>
+<button class="btn hero-btn" onclick="startNew()">开始新分析 →</button>
+</div>
+<div class="card">
+<h2>📖 术语速览 <span class="tag">悬停查看解释</span></h2>
+<p class="muted" style="line-height:2.2">
+<span class="term" data-def="研究缺口：现有文献尚未充分研究或解决的问题，是选题的源头。">研究缺口</span> ·
+<span class="term" data-def="可行性：完成该选题所需的数据、方法、时间与成本是否具备，是否在研究生论文体量内可完成。">可行性</span> ·
+<span class="term" data-def="依据：缺口对应的文献编号与原文引句；报告页可点击「依据：文献 #N」跳转到该篇摘要核验。">依据</span> ·
+<span class="term" data-def="纳入与未纳入：可解析并进入分析的文献为「纳入」；解析失败的文件列入「未纳入清单」并保留原编号。">纳入与未纳入</span> ·
+<span class="term" data-def="摘要：对单篇文献的研究问题、方法、结论与局限的结构化提炼。">摘要</span> ·
+<span class="term" data-def="候选选题：基于研究缺口推导的研究题目，包含来源缺口、可行性说明与风险提示。">候选选题</span>
+</p>
+</div>
+<div class="card">
+<h2>👀 先看一份示例报告</h2>
+<p class="muted" style="margin-bottom:14px">不必上传任何文件，直接翻看一份完整的示例产出（示例·虚构文献）</p>
+<button class="btn secondary" onclick="loadSample()">查看示例报告</button>
+</div>
+<div class="card">
+<h2>🕘 最近任务</h2>
+<div id="task-list"></div>
+<p class="muted" id="task-empty">当前会话还没有任务。开始一次分析后，7 天内可在此回看（到期前 24 小时会显示倒计时）。</p>
+</div>
+</div>
+<p class="footer-note">免费工具 · 模型费用自理（BYOK）· 报告为 AI 建议，请自行检索验证 · 数据 7 天后清理</p>
+</div>
+
+<!-- ============ 页3：上传 ============ -->
+<div id="page-upload" class="page">
+<header><div class="inner"><span class="logo">📚 文献缺口分析工具</span><span class="user-chip">👤 <b id="hdr-user2">user</b></span></div></header>
+<div class="container">
+<div class="step-bar"><div class="step on">① 上传文献</div><div class="step">② 配置 Key</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-home')">← 返回首页</button></p>
+<div class="card">
+<h2>上传文献（≤20 篇）</h2>
+<div class="tips">💡 <b>选文献贴士：</b>建议近 5 年、同一主题方向的文献 10–20 篇。太少难以识别跨文献缺口，太多单次分析耗时长、费用高。支持中英文文本型 PDF；扫描版、加密或损坏文件会被逐篇标红。</div>
+<div class="drop" onclick="document.getElementById('file-input').click()" id="drop-zone">
+<b>点击选择 PDF 文件</b><br><span class="muted">选择后会自动上传并逐篇解析（单文件 ≤20MB、≤300 页，单次总量 ≤200MB）</span>
+</div>
+<input type="file" id="file-input" multiple accept=".pdf,application/pdf" style="display:none" onchange="handleFileInput(this)">
+<div class="err-banner" id="upload-err"></div>
+<div class="warn-banner" id="upload-warn"></div>
+<div class="filelist" id="file-list"></div>
+<div style="margin-top:18px">
+<p style="margin-bottom:12px"><button class="btn" id="btn-upload-next" onclick="uploadNext()" disabled>下一步：配置 API Key →</button> <button class="btn secondary" onclick="clearFiles()">清空重选</button></p>
+<p class="muted" id="file-count">尚未选择文件</p>
+<p class="mini-note" id="min-note"></p>
+</div>
+</div>
+<div class="demo-panel hidden" id="demo-panel">🎛 <b>演示开关（仅开发演示，默认隐藏）</b><br>
+<label><input type="checkbox" onchange="demoToast()"> 上传后第 3 篇模拟「扫描版解析失败」</label><br>
+<label><input type="checkbox" onchange="demoToast()"> 模拟「Key 无效」失败</label><br>
+<label><input type="checkbox" onchange="demoToast()"> 模拟「分析中途余额耗尽」暂停</label>
+<p class="mini-note">真实 Mock 场景由服务端 LITGAP_LLM_MOCK 与 Mock 脚本控制。</p>
+</div>
+</div>
+</div>
+
+<!-- ============ 页4：配置 Key ============ -->
+<div id="page-key" class="page">
+<header><div class="inner"><span class="logo">📚 文献缺口分析工具</span><span class="user-chip">👤 <b id="hdr-user3">user</b></span></div></header>
+<div class="container">
+<div class="step-bar"><div class="step">① 上传文献</div><div class="step on">② 配置 Key</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-upload')">← 返回上一步</button></p>
+<div class="card">
+<h2>配置 AI 模型（自备 API Key）</h2>
+<div class="tips">🔑 <b>没有 API Key？</b>选择下方厂商，点击「获取 Key 教程」跳转官方文档：注册账号 → 充值少量额度 → 创建 API Key → 粘贴到此处。Key 仅本次会话使用，服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
+<label>厂商</label>
+<select id="vendor" onchange="onVendorChange()"></select>
+<label>API Key</label>
+<input type="password" id="apikey" placeholder="粘贴你的 API Key" autocomplete="off" oninput="invalidateTest()">
+<p class="mini-note" id="key-hint"></p>
+<div id="custom-base-row" class="hidden">
+<label>自定义 base_url（OpenAI 格式兼容）</label>
+<input type="text" id="custom-base" placeholder="https://your-host/v1" oninput="invalidateTest();refreshEstimate()">
+</div>
+<label>模型</label>
+<select id="model" onchange="invalidateTest();refreshEstimate()"></select>
+<input type="text" id="custom-model" class="hidden" placeholder="输入模型名，例如 your-model" oninput="invalidateTest();refreshEstimate()">
+<div class="err-banner" id="key-err"></div>
+<div class="ok-banner" id="key-ok"></div>
+<div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+<button class="btn secondary" id="btn-test-key" onclick="testKey()">🔌 测试连接</button>
+<a class="btn secondary" id="vendor-docs" href="#" target="_blank" rel="noopener">获取 Key 教程 ↗</a>
+</div>
+<p class="muted" style="margin-top:14px">测试连接会用所选模型发送 1 个 token（max_tokens=1、10s 超时）验证，几乎不消耗额度。测试成功后才能开始分析；修改配置后需重新测试。</p>
+</div>
+<div class="card">
+<h2>开始分析前</h2>
+<p class="muted" id="cost-estimate" style="margin-bottom:6px">费用预估：正在计算…</p>
+<p class="mini-note" id="cost-detail"></p>
+<p style="margin:14px 0"><button class="btn" id="btn-start" onclick="startAnalysis()" disabled>🚀 确认费用并开始分析</button></p>
+<p class="muted">确认后任务异步运行，可离开页面；回来可从「最近任务」回看。跨文献缺口识别至少需要 3 篇可解析文献，不足时可选择仅生成摘要。中途模型错误会暂停并保留已完成篇目，换 Key 后可续跑，已完成篇目不重复计费。</p>
+</div>
+<div class="demo-panel hidden">🎛 <b>演示开关（仅开发演示，默认隐藏）</b><br>
+<span class="mini-note">Key 无效 / 余额耗尽等错误由服务端 Mock 脚本注入（见 app/llm.py 顶部说明）。</span>
+</div>
+</div>
+</div>
+
+<!-- ============ 页5：分析中 ============ -->
+<div id="page-analyze" class="page">
+<header><div class="inner"><span class="logo">📚 文献缺口分析工具</span><span class="user-chip">👤 <b id="hdr-user4">user</b></span></div></header>
+<div class="container">
+<div class="step-bar"><div class="step">① 上传文献</div><div class="step">② 配置 Key</div><div class="step on">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-home')">← 返回首页（任务后台继续）</button> <button class="btn secondary small" id="btn-cancel" onclick="cancelTask()">取消任务</button></p>
+<div class="card">
+<h2 id="ana-title">分析中…</h2>
+<div class="timeline" id="ana-phase">正在读取任务状态…</div>
+<div class="progress"><div class="fill" id="ana-fill"></div></div>
+<p class="muted" id="ana-count">已完成 0 / <span id="ana-total">0</span> 篇</p>
+<p class="muted" id="ana-eta"></p>
+<p class="muted" id="ana-queue"></p>
+<div class="resume-box" id="pause-box">
+<h3 id="pause-title">任务已暂停</h3>
+<p class="muted" id="pause-message" style="margin-bottom:8px"></p>
+<p class="mini-note" style="margin-bottom:8px">续跑只处理未完成篇目，已完成摘要不会重复调用模型；新增 token 由你承担。</p>
+<label>新 API Key（可选，留空沿用原 Key）</label>
+<input type="password" id="resume-key" placeholder="粘贴新的 API Key" autocomplete="off">
+<button class="btn small" style="margin-top:10px" onclick="resumeTask()">更换 Key 后续跑 →</button>
+<button class="btn secondary small" style="margin-top:10px" onclick="go('page-home')">稍后再续跑</button>
+</div>
+</div>
+<div class="card">
+<h2>📄 摘要实时预览</h2>
+<div class="summary-stream" id="sum-stream">
+<p class="muted">每篇文献的摘要完成后会实时出现在这里…</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 页6：报告 ============ -->
+<div id="page-report" class="page">
+<header><div class="inner"><span class="logo">📚 文献缺口分析工具</span><span class="user-chip">👤 <b id="hdr-user5">user</b> · <button class="btn secondary small" onclick="go('page-home')">← 首页</button></span></div></header>
+<div class="container">
+<div class="sample-banner" id="sample-banner">示例 · 虚构文献：本报告数据仅用于展示产出形态，不消耗额度，不支持导出。</div>
+<div class="disclaimer" id="r-disclaimer">⚖️ <b>免责声明：</b>本报告由 AI 生成，仅供选题参考。研究缺口是否成立请务必自行检索验证；选题使用请与导师讨论。</div>
+<div class="card">
+<h2>报告概览</h2>
+<div class="kv"><span>文献总数：<b id="r-total">0</b></span><span>纳入分析：<b id="r-incl">0</b></span><span>识别缺口：<b id="r-gaps">0</b></span><span>候选选题：<b id="r-topics">0</b></span><span>生成时间：<b id="r-time">—</b></span></div>
+<p class="mini-note" id="r-expiry"></p>
+<div class="report-actions">
+<button class="btn small" id="btn-docx" onclick="exportReport('docx')">⬇ 导出 Word（docx）</button>
+<button class="btn small" id="btn-pdf" onclick="exportReport('pdf')">⬇ 导出 PDF</button>
+</div>
+</div>
+<div class="card" id="r-warn-card" style="display:none">
+<h2>提示</h2>
+<ul class="warn-list" id="r-warnings"></ul>
+</div>
+<div class="card">
+<h2>一、文献综述摘要 <span class="tag">逐篇</span></h2>
+<div id="r-abstracts"></div>
+</div>
+<div class="card">
+<h2>二、研究缺口清单 <span class="tag">可溯源</span></h2>
+<p class="muted">每条缺口附「依据：文献 #N」，点击可跳转到该篇摘要核验。</p>
+<div id="r-gaps-list"></div>
+</div>
+<div class="card">
+<h2>三、候选研究选题 <span class="tag">3–5 个</span></h2>
+<div id="r-topics-list"></div>
+</div>
+<div class="card">
+<h2>附：文献编号映射表</h2>
+<table id="r-map"></table>
+</div>
+<div class="card" id="r-notin-card" style="display:none">
+<h2>附：未纳入分析的文献</h2>
+<p class="muted">以下文件解析失败，未参与分析（失败不静默）：</p>
+<div id="r-notin"></div>
+</div>
+</div>
+<p class="footer-note">报告保留 7 天（自任务创建起）· 到期自动清理 · 可随时重新分析</p>
+</div>
+
+<!-- ============ 页7：过期页 ============ -->
+<div id="page-expired" class="page">
+<div class="center">
+<div class="login-box" style="text-align:center">
+<h1>⏰ 任务已到期</h1>
+<p class="muted" id="exp-message">该任务已到期清理（数据保留 7 天）。</p>
+<p class="muted" style="margin:8px 0">原上传文献与报告已删除。如需报告请重新上传分析。</p>
+<button class="btn" onclick="startNew()">重新分析 →</button>
+<button class="btn secondary" onclick="go('page-home')">返回首页</button>
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const S = {
+  user: null,
+  vendors: [],
+  meta: null,
+  vendor: "zhipu",
+  upload: null,
+  summaryOnly: false,
+  taskId: null,
+  task: null,
+  report: null,
+  sample: false,
+  testOk: false,
+  es: null,
+  pollTimer: null,
+  startedKeyPage: false,
+  authExpiredShown: false,
+  resumeTask: null
+};
+
+/* ---------------- 基础工具 ---------------- */
+function esc(value) {
+  return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, function (c) {
+    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+  });
+}
+function go(id) {
+  document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add("active");
+  window.scrollTo(0, 0);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+function showErr(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+}
+function hideErr(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove("show");
+}
+function showOk(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+}
+function setUser(name) {
+  S.user = name;
+  ["hdr-user", "hdr-user2", "hdr-user3", "hdr-user4", "hdr-user5", "home-user"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = name;
+  });
+}
+function demoToast() {
+  toast("演示开关仅用于原型展示；真实 Mock 场景由服务端 LITGAP_LLM_MOCK 控制。");
+}
+function handleAuthExpired() {
+  if (S.authExpiredShown) return;
+  closeLive();
+  S.user = null;
+  S.upload = null;
+  S.taskId = null;
+  S.report = null;
+  S.authExpiredShown = true;
+  showErr("login-err", "登录已过期，请重新登录。新会话无法查看旧会话任务（会话隔离）。");
+  go("page-login");
+  toast("登录已过期，请重新登录");
+}
+function showExpired(data) {
+  closeLive();
+  var msg = (data && (data.error && data.error.message || data.expired_at_text)) || "该任务已到期清理（数据保留 7 天）。";
+  var el = document.getElementById("exp-message");
+  if (el) el.textContent = msg;
+  go("page-expired");
+}
+
+/* ---------------- API ---------------- */
+async function api(path, options) {
+  options = options || {};
+  var init = {method: options.method || "GET", credentials: "same-origin", headers: {}};
+  if (options.body !== undefined && options.body !== null) {
+    if (options.body instanceof FormData) {
+      init.body = options.body;
+    } else {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(options.body);
+    }
+  }
+  var resp = await fetch(path, init);
+  var ct = resp.headers.get("content-type") || "";
+  var data;
+  if (ct.indexOf("application/json") >= 0) {
+    data = await resp.json();
+  } else {
+    data = await resp.text();
+  }
+  if (!resp.ok) {
+    var message = data && data.error ? data.error.message : (typeof data === "string" ? data : "请求失败");
+    var err = new Error(message || "请求失败");
+    err.status = resp.status;
+    err.data = data;
+    if (resp.status === 401 && path.indexOf("/api/auth/login") < 0) {
+      handleAuthExpired();
+    }
+    if (resp.status === 410 && data && data.error && data.error.code === "expired") {
+      showExpired(data);
+    }
+    throw err;
+  }
+  return data;
+}
+
+/* ---------------- 登录 / 会话 ---------------- */
+document.getElementById("login-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  hideErr("login-err");
+  var btn = document.getElementById("login-btn");
+  var username = document.getElementById("login-user").value.trim();
+  var password = document.getElementById("login-pass").value;
+  if (!username || !password) {
+    showErr("login-err", "请输入用户名和密码。");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "登录中…";
+  try {
+    var data = await api("/api/auth/login", {method: "POST", body: {username: username, password: password}});
+    S.authExpiredShown = false;
+    setUser(data.username);
+    document.getElementById("login-pass").value = "";
+    hideErr("login-err");
+    toast("登录成功，会话已建立（任务彼此隔离）");
+    go("page-home");
+    await loadHome();
+  } catch (err) {
+    showErr("login-err", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "登录";
+  }
+});
+
+async function checkAuth() {
+  try {
+    var resp = await fetch("/api/auth/me", {credentials: "same-origin"});
+    if (!resp.ok) return;
+    var me = await resp.json();
+    setUser(me.username);
+    go("page-home");
+    await loadHome();
+  } catch (err) {
+    /* 未登录，停留在登录页 */
+  }
+}
+
+async function logout() {
+  try { await api("/api/auth/logout", {method: "POST"}); } catch (err) { /* ignore */ }
+  closeLive();
+  S.user = null;
+  S.upload = null;
+  S.taskId = null;
+  S.report = null;
+  document.getElementById("login-pass").value = "";
+  hideErr("login-err");
+  go("page-login");
+  toast("已退出，会话结束（任务保留后台运行，7 天内同会话可回看）");
+}
+
+/* ---------------- 首页 ---------------- */
+async function loadHome() {
+  try {
+    var results = await Promise.all([api("/api/tasks/recent"), api("/api/limits")]);
+    renderRecent(results[0].tasks || []);
+    renderQuota(results[1]);
+  } catch (err) {
+    if (err.status !== 401) toast("首页数据加载失败：" + err.message);
+  }
+}
+
+function renderQuota(lim) {
+  var el = document.getElementById("quota-line");
+  if (!el) return;
+  el.innerHTML = "今日会话剩余 <b>" + esc(lim.session_remaining) + " / " + esc(lim.session_limit) +
+    "</b> 次 · 当前网络剩余 <b>" + esc(lim.ip_remaining) + " / " + esc(lim.ip_limit) +
+    "</b> 次 · 每日 00:00（Asia/Shanghai）重置";
+}
+
+function renderRecent(tasks) {
+  var list = document.getElementById("task-list");
+  var empty = document.getElementById("task-empty");
+  if (!tasks.length) {
+    list.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+  list.innerHTML = tasks.map(function (t) {
+    var extra = [];
+    if (t.gaps !== null && t.gaps !== undefined) extra.push("缺口 " + t.gaps + " 条");
+    if (t.topics !== null && t.topics !== undefined) extra.push("选题 " + t.topics + " 个");
+    var countdown = t.expires_soon ? '<span class="status bad">' + esc(t.remaining_text) + "</span>" : esc(t.remaining_text);
+    return '<div class="taskrow" onclick="openTask(\'' + esc(t.task_id) + '\')">' +
+      '<div><b>' + esc(t.created_at) + "</b> · " + esc(t.file_count) + " 篇文献" +
+      '<div class="chain">' + esc(t.status_text) + (extra.length ? " · " + esc(extra.join(" · ")) : "") + "</div></div>" +
+      '<div class="right">' + countdown + "<br>" + (t.status === "report_ready" || t.status === "partial_ready" ? "查看报告 →" : "查看进度 →") + "</div></div>";
+  }).join("");
+}
+
+async function openTask(taskId) {
+  try {
+    var data = await api("/api/tasks/" + encodeURIComponent(taskId));
+    if (data.status === "report_ready" || data.status === "partial_ready") {
+      await openReport(taskId);
+    } else if (data.status === "failed_no_input") {
+      toast(data.error && data.error.message ? data.error.message : "该任务没有可解析文献，请重新上传。");
+      startNew();
+    } else {
+      await openAnalyze(taskId);
+    }
+  } catch (err) {
+    if (err.status !== 410) toast(err.message);
+  }
+}
+
+function startNew() {
+  closeLive();
+  S.upload = null;
+  S.taskId = null;
+  S.report = null;
+  S.summaryOnly = false;
+  var input = document.getElementById("file-input");
+  if (input) input.value = "";
+  renderFiles(null);
+  hideErr("upload-err");
+  hideErr("upload-warn");
+  go("page-upload");
+}
+
+/* ---------------- 上传 ---------------- */
+async function handleFileInput(input) {
+  var files = Array.prototype.slice.call(input.files || []);
+  if (!files.length) return;
+  hideErr("upload-err");
+  hideErr("upload-warn");
+  S.upload = null;
+  S.summaryOnly = false;
+  document.getElementById("btn-upload-next").disabled = true;
+  document.getElementById("file-count").innerHTML = '<span class="loading-dot"></span>正在上传并解析 ' + files.length + " 个文件…（大文件可能需要几十秒）";
+  var fd = new FormData();
+  files.forEach(function (f) { fd.append("files", f, f.name); });
+  try {
+    var resp = await fetch("/api/uploads", {method: "POST", body: fd, credentials: "same-origin"});
+    var ct = resp.headers.get("content-type") || "";
+    var data = ct.indexOf("application/json") >= 0 ? await resp.json() : await resp.text();
+    if (!resp.ok) {
+      if (resp.status === 401) { handleAuthExpired(); return; }
+      throw new Error(data && data.error ? data.error.message : "上传失败");
+    }
+    S.upload = data;
+    renderFiles(data);
+    if (data.rejected_extra && data.rejected_extra.length) {
+      var names = data.rejected_extra.map(function (x) { return x.filename; }).join("、");
+      showWarn("upload-warn", "超过单次 20 篇上限，以下文件未加入：" + names);
+    }
+  } catch (err) {
+    showErr("upload-err", err.message);
+    document.getElementById("file-count").textContent = "上传失败，请重新选择文件。";
+  } finally {
+    input.value = "";
+  }
+}
+
+function showWarn(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+}
+
+function renderFiles(data) {
+  var box = document.getElementById("file-list");
+  var countEl = document.getElementById("file-count");
+  var next = document.getElementById("btn-upload-next");
+  var minNote = document.getElementById("min-note");
+  if (!data) {
+    box.innerHTML = "";
+    countEl.textContent = "尚未选择文件";
+    minNote.textContent = "";
+    next.disabled = true;
+    next.textContent = "下一步：配置 API Key →";
+    return;
+  }
+  box.innerHTML = (data.files || []).map(function (f) {
+    var ok = f.status === "parsed";
+    var sizeMb = (Number(f.size || 0) / 1024 / 1024).toFixed(2);
+    return '<div class="filerow"><span class="num">' + esc(f.paper_id) + "</span>" +
+      '<span class="name">' + esc(f.filename) + "</span>" +
+      '<span class="muted">' + sizeMb + "MB</span>" +
+      '<span class="status ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ 可解析" : "✗ " + esc(f.reason || "解析失败")) + "</span></div>";
+  }).join("");
+  var parsable = Number(data.parsable_count || 0);
+  countEl.textContent = "已选 " + data.file_count + " 篇 · 可解析 " + parsable + " 篇 · 未纳入 " + (data.file_count - parsable) + " 篇";
+  if (parsable === 0) {
+    next.disabled = true;
+    next.textContent = "下一步：配置 API Key →";
+    minNote.textContent = "";
+    showErr("upload-err", "未找到可解析文献（0 篇）。请检查文件是否为文本型 PDF；本次任务不消耗当日额度。");
+  } else if (parsable < 3) {
+    next.disabled = false;
+    S.summaryOnly = true;
+    next.textContent = "下一步：配置 API Key（仅生成摘要）→";
+    minNote.textContent = "可解析文献不足 3 篇：跨文献缺口识别至少需要 3 篇。可返回补充文献，或继续仅生成逐篇摘要（不进入缺口/选题阶段）。";
+  } else {
+    next.disabled = false;
+    S.summaryOnly = false;
+    next.textContent = "下一步：配置 API Key →";
+    minNote.textContent = "";
+  }
+}
+
+function clearFiles() {
+  S.upload = null;
+  S.summaryOnly = false;
+  var input = document.getElementById("file-input");
+  if (input) input.value = "";
+  renderFiles(null);
+  hideErr("upload-err");
+  hideErr("upload-warn");
+}
+
+function uploadNext() {
+  if (!S.upload || !S.upload.parsable_count) {
+    showErr("upload-err", "请先选择并成功解析至少 1 篇 PDF。");
+    return;
+  }
+  S.summaryOnly = Number(S.upload.parsable_count) < 3;
+  go("page-key");
+  prepareKeyPage();
+}
+
+/* ---------------- 配 Key ---------------- */
+async function loadVendors() {
+  if (S.vendors.length) return;
+  var data = await api("/api/vendors");
+  S.vendors = data.vendors || [];
+  S.meta = data;
+  var sel = document.getElementById("vendor");
+  sel.innerHTML = S.vendors.map(function (v) {
+    return '<option value="' + esc(v.key) + '">' + esc(v.name) + "</option>";
+  }).join("");
+  if (S.vendors.length) {
+    S.vendor = S.vendors[0].key;
+    sel.value = S.vendor;
+    onVendorChange();
+  }
+}
+
+async function prepareKeyPage() {
+  if (!S.upload || !S.upload.parsable_count) {
+    toast("请先上传并解析文献");
+    go("page-upload");
+    return;
+  }
+  hideErr("key-err");
+  hideErr("key-ok");
+  document.getElementById("btn-start").disabled = true;
+  S.testOk = false;
+  try {
+    await loadVendors();
+    var saved = await api("/api/keys");
+    var keyInput = document.getElementById("apikey");
+    var hint = document.getElementById("key-hint");
+    if (saved.configured) {
+      hint.textContent = "本会话已保存 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "），留空可沿用；粘贴新 Key 会覆盖。";
+      if (saved.vendor) {
+        S.vendor = saved.vendor;
+        document.getElementById("vendor").value = saved.vendor;
+        onVendorChange(false);
+      }
+      if (saved.base_url && document.getElementById("custom-base")) {
+        document.getElementById("custom-base").value = saved.base_url;
+      }
+      if (saved.model) {
+        if (S.vendor === "custom") {
+          document.getElementById("custom-model").value = saved.model;
+        } else {
+          var modelSel = document.getElementById("model");
+          var exists = Array.prototype.some.call(modelSel.options, function (o) { return o.value === saved.model; });
+          if (exists) modelSel.value = saved.model;
+        }
+      }
+    } else {
+      hint.textContent = "Key 仅用于本会话的服务端调用，不会回显。";
+    }
+    keyInput.value = "";
+    document.getElementById("btn-start").disabled = true;
+    await refreshEstimate();
+  } catch (err) {
+    if (err.status !== 401) showErr("key-err", err.message);
+  }
+}
+
+function onVendorChange(resetModel) {
+  var sel = document.getElementById("vendor");
+  S.vendor = sel.value || "zhipu";
+  var preset = S.vendors.find(function (v) { return v.key === S.vendor; }) || {models: [], docs: "", base_url: ""};
+  var modelSel = document.getElementById("model");
+  var customInput = document.getElementById("custom-model");
+  var customBaseRow = document.getElementById("custom-base-row");
+  var docs = document.getElementById("vendor-docs");
+  if (S.vendor === "custom") {
+    modelSel.classList.add("hidden");
+    customInput.classList.remove("hidden");
+    customBaseRow.classList.remove("hidden");
+    docs.classList.add("hidden");
+  } else {
+    modelSel.classList.remove("hidden");
+    customInput.classList.add("hidden");
+    customBaseRow.classList.add("hidden");
+    docs.classList.remove("hidden");
+    modelSel.innerHTML = (preset.models || []).map(function (m) {
+      return '<option value="' + esc(m.id) + '">' + esc(m.label) + "</option>";
+    }).join("");
+    if (resetModel !== false && preset.models && preset.models.length) {
+      modelSel.value = preset.models[0].id;
+    }
+    if (preset.docs) {
+      docs.href = preset.docs;
+    } else {
+      docs.href = "#";
+    }
+  }
+  invalidateTest();
+  refreshEstimate();
+}
+
+function getModel() {
+  if (S.vendor === "custom") {
+    return document.getElementById("custom-model").value.trim();
+  }
+  return document.getElementById("model").value || "";
+}
+
+function getBaseUrl() {
+  if (S.vendor === "custom") {
+    var v = document.getElementById("custom-base").value.trim();
+    return v || null;
+  }
+  return null;
+}
+
+function invalidateTest() {
+  S.testOk = false;
+  var btn = document.getElementById("btn-start");
+  if (btn) btn.disabled = true;
+  hideErr("key-ok");
+}
+
+async function testKey() {
+  hideErr("key-err");
+  hideErr("key-ok");
+  var key = document.getElementById("apikey").value.trim();
+  var model = getModel();
+  if (!model) {
+    showErr("key-err", "请填写或选择模型名。");
+    return;
+  }
+  var btn = document.getElementById("btn-test-key");
+  btn.disabled = true;
+  btn.textContent = "测试中…";
+  try {
+    var res = await api("/api/keys/test", {
+      method: "POST",
+      body: {vendor: S.vendor, base_url: getBaseUrl(), model: model, api_key: key}
+    });
+    if (res.ok) {
+      showOk("key-ok", "✅ " + res.message);
+      S.testOk = true;
+      document.getElementById("btn-start").disabled = false;
+    } else {
+      S.testOk = false;
+      showErr("key-err", "测试失败：" + res.message + " 修改后可直接重试，无需重新上传文献。");
+      document.getElementById("btn-start").disabled = true;
+    }
+  } catch (err) {
+    S.testOk = false;
+    if (err.status !== 401) showErr("key-err", "测试失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔌 测试连接";
+  }
+}
+
+async function refreshEstimate() {
+  if (!S.upload) return;
+  var el = document.getElementById("cost-estimate");
+  var detail = document.getElementById("cost-detail");
+  var qs = new URLSearchParams({
+    count: String(S.upload.parsable_count || 0),
+    vendor: S.vendor,
+    model: getModel() || "",
+    summary_only: S.summaryOnly ? "true" : "false"
+  });
+  try {
+    var e = await api("/api/estimate?" + qs.toString());
+    el.textContent = "费用预估：约 " + (e.estimated_input_tokens / 10000).toFixed(1) + " 万 input tokens · 估算 ¥" +
+      Number(e.estimated_cost_cny).toFixed(2) + " · 预计约 " + e.estimated_minutes + " 分钟";
+    detail.textContent = (e.summary_only ? "仅生成摘要模式 · " : "") + e.price_note + (e.mock ? "（当前为 Mock 模型，不产生真实费用）" : "");
+  } catch (err) {
+    el.textContent = "费用预估暂不可用。";
+    detail.textContent = "";
+  }
+}
+
+async function startAnalysis() {
+  if (!S.upload || !S.upload.task_id) {
+    showErr("key-err", "上传任务不存在，请返回重新上传。");
+    return;
+  }
+  var model = getModel();
+  if (!model) {
+    showErr("key-err", "请填写或选择模型名。");
+    return;
+  }
+  hideErr("key-err");
+  var btn = document.getElementById("btn-start");
+  btn.disabled = true;
+  btn.textContent = "正在启动…";
+  var idem = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("idem-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+  try {
+    var res = await api("/api/tasks/" + encodeURIComponent(S.upload.task_id) + "/start", {
+      method: "POST",
+      body: {
+        vendor: S.vendor,
+        base_url: getBaseUrl(),
+        model: model,
+        api_key: document.getElementById("apikey").value.trim() || null,
+        summary_only: !!S.summaryOnly,
+        confirm_cost: true,
+        idempotency_key: idem
+      }
+    });
+    S.taskId = res.task.task_id;
+    toast("任务已启动，正在分析…");
+    await openAnalyze(S.taskId);
+  } catch (err) {
+    if (err.status === 401) return;
+    var msg = err.message || "启动失败";
+    if (err.data && err.data.reset_at_text) {
+      msg += "（剩余额度 " + (err.data.remaining !== undefined ? err.data.remaining : 0) +
+        " 次，重置时间 " + err.data.reset_at_text + "）";
+    }
+    if (err.status === 429) {
+      showErr("key-err", msg);
+    } else {
+      showErr("key-err", msg);
+    }
+  } finally {
+    btn.disabled = S.testOk ? false : true;
+    btn.textContent = "🚀 确认费用并开始分析";
+  }
+}
+
+/* ---------------- 分析中 ---------------- */
+function closeLive() {
+  if (S.es) {
+    try { S.es.close(); } catch (e) {}
+    S.es = null;
+  }
+  if (S.pollTimer) {
+    clearInterval(S.pollTimer);
+    S.pollTimer = null;
+  }
+}
+
+function resetAnalyzeUI() {
+  document.getElementById("ana-title").textContent = "分析中…";
+  document.getElementById("ana-phase").textContent = "正在读取任务状态…";
+  document.getElementById("ana-fill").style.width = "0%";
+  document.getElementById("ana-count").innerHTML = '已完成 0 / <span id="ana-total">0</span> 篇';
+  document.getElementById("ana-eta").textContent = "";
+  document.getElementById("ana-queue").textContent = "";
+  document.getElementById("pause-box").classList.remove("show");
+  document.getElementById("sum-stream").innerHTML = '<p class="muted">每篇文献的摘要完成后会实时出现在这里…</p>';
+}
+
+async function openAnalyze(taskId) {
+  closeLive();
+  S.taskId = taskId;
+  resetAnalyzeUI();
+  go("page-analyze");
+  try {
+    var data = await api("/api/tasks/" + encodeURIComponent(taskId));
+    renderAnalyze(data);
+    if (isTerminal(data.status)) {
+      handleTerminal(data);
+      return;
+    }
+    startEventStream(taskId);
+  } catch (err) {
+    if (err.status !== 410) toast(err.message);
+  }
+}
+
+function isTerminal(status) {
+  return ["report_ready", "partial_ready", "paused_error", "failed_no_input", "cancelled", "expired"].indexOf(status) >= 0;
+}
+
+function startEventStream(taskId) {
+  if (typeof EventSource === "undefined") {
+    startPolling(taskId);
+    return;
+  }
+  try {
+    var es = new EventSource("/api/tasks/" + encodeURIComponent(taskId) + "/events");
+    S.es = es;
+    es.onmessage = function (ev) {
+      var data;
+      try { data = JSON.parse(ev.data); } catch (e) { return; }
+      if (data.error) {
+        closeLive();
+        if (data.error.code === "expired") showExpired(data);
+        return;
+      }
+      renderAnalyze(data);
+      if (isTerminal(data.status)) {
+        closeLive();
+        handleTerminal(data);
+      }
+    };
+    es.onerror = function () {
+      closeLive();
+      startPolling(taskId);
+    };
+  } catch (err) {
+    startPolling(taskId);
+  }
+}
+
+function startPolling(taskId) {
+  if (S.pollTimer) return;
+  S.pollTimer = setInterval(async function () {
+    try {
+      var data = await api("/api/tasks/" + encodeURIComponent(taskId));
+      renderAnalyze(data);
+      if (isTerminal(data.status)) {
+        closeLive();
+        handleTerminal(data);
+      }
+    } catch (err) {
+      closeLive();
+    }
+  }, 2000);
+}
+
+function handleTerminal(data) {
+  if (data.status === "report_ready" || data.status === "partial_ready") {
+    toast("分析完成：报告已生成，7 天内可回看");
+    openReport(data.task_id);
+  } else if (data.status === "expired") {
+    showExpired(data);
+  } else if (data.status === "failed_no_input") {
+    document.getElementById("pause-title").textContent = "未找到可解析文献";
+    document.getElementById("pause-message").textContent = (data.error && data.error.message) || "请检查文件后重新上传。";
+    document.getElementById("pause-box").classList.add("show");
+  }
+}
+
+function renderAnalyze(data) {
+  if (!data || data.status === "expired") {
+    if (data && data.status === "expired") showExpired(data);
+    return;
+  }
+  S.task = data;
+  document.getElementById("ana-title").textContent = data.status_text || "分析中…";
+  document.getElementById("ana-phase").textContent = data.phase || "";
+  var p = data.progress || {};
+  document.getElementById("ana-fill").style.width = (p.percent || 0) + "%";
+  var totalEl = document.getElementById("ana-total");
+  if (totalEl) totalEl.textContent = p.total || 0;
+  var countText = "已完成 " + (p.done || 0) + " / " + (p.total || 0) + " 篇";
+  if (p.failed) countText += " · 摘要失败 " + p.failed + " 篇";
+  document.getElementById("ana-count").textContent = countText;
+  document.getElementById("ana-eta").textContent = p.eta_seconds ? ("预计剩余：" + p.eta_text + " · " + (p.formula || "")) : "";
+  document.getElementById("ana-queue").textContent = data.queue_note || "";
+
+  renderSummaries(data.papers || []);
+
+  var pauseBox = document.getElementById("pause-box");
+  if (data.status === "paused_error") {
+    document.getElementById("pause-title").textContent = "⚠ 任务已暂停";
+    document.getElementById("pause-message").textContent =
+      (data.error && data.error.message ? data.error.message : "模型调用失败。") +
+      " 已完成 " + (p.done || 0) + " 篇摘要已保留。";
+    pauseBox.classList.add("show");
+  } else if (data.status === "cancelled") {
+    document.getElementById("pause-title").textContent = "任务已取消";
+    document.getElementById("pause-message").textContent = "已完成的摘要仍保留在本次任务中。";
+    pauseBox.classList.add("show");
+  } else {
+    pauseBox.classList.remove("show");
+  }
+  document.getElementById("btn-cancel").disabled =
+    ["report_ready", "partial_ready", "failed_no_input", "cancelled", "expired"].indexOf(data.status) >= 0;
+}
+
+function renderSummaries(papers) {
+  var stream = document.getElementById("sum-stream");
+  var shown = papers.filter(function (p) {
+    return p.status === "parsed" && (p.summary_status === "done" || p.summary_status === "failed");
+  });
+  if (!shown.length) {
+    stream.innerHTML = '<p class="muted">每篇文献的摘要完成后会实时出现在这里…</p>';
+    return;
+  }
+  stream.innerHTML = shown.map(function (p) {
+    if (p.summary_status === "failed") {
+      return '<div class="sum-item"><b>' + esc(p.paper_id) + " " + esc(p.filename) + '</b> <span class="status bad">摘要失败</span><br>' +
+        '<span class="ph">' + esc(p.summary_error || "模型输出无法解析") + "</span></div>";
+    }
+    var s = p.summary || {};
+    return '<div class="sum-item" id="stream-' + esc(p.paper_id) + '"><b>' + esc(p.paper_id) + " " + esc(s.title || p.filename) +
+      '</b> <span class="ph">' + esc(p.filename) + "</span><br>" +
+      '<span class="ph">研究问题：</span>' + esc(s.research_question || "") + "<br>" +
+      '<span class="ph">方法：</span>' + esc((s.methods || []).join("；")) + "<br>" +
+      '<span class="ph">结论：</span>' + esc((s.conclusions || []).join("；")) + "<br>" +
+      '<span class="ph">局限：</span>' + esc((s.limitations || []).join("；")) + "</div>";
+  }).join("");
+  stream.scrollTop = stream.scrollHeight;
+}
+
+async function resumeTask() {
+  if (!S.taskId) return;
+  var key = document.getElementById("resume-key").value.trim();
+  try {
+    var res = await api("/api/tasks/" + encodeURIComponent(S.taskId) + "/resume", {
+      method: "POST",
+      body: {api_key: key || null}
+    });
+    document.getElementById("resume-key").value = "";
+    document.getElementById("pause-box").classList.remove("show");
+    toast(res.resume_note || "已续跑，从下一个未完成篇目继续。");
+    await openAnalyze(S.taskId);
+  } catch (err) {
+    if (err.status !== 401) toast("续跑失败：" + err.message);
+  }
+}
+
+async function cancelTask() {
+  if (!S.taskId) return;
+  if (!window.confirm("确定取消当前任务吗？已完成的摘要会保留，但本次任务将计入当日额度。")) return;
+  try {
+    var res = await api("/api/tasks/" + encodeURIComponent(S.taskId) + "/cancel", {method: "POST"});
+    renderAnalyze(res.task);
+  } catch (err) {
+    if (err.status !== 401) toast("取消失败：" + err.message);
+  }
+}
+
+/* ---------------- 报告 ---------------- */
+async function openReport(taskId) {
+  closeLive();
+  try {
+    var data = await api("/api/tasks/" + encodeURIComponent(taskId) + "/report");
+    S.taskId = taskId;
+    S.sample = false;
+    S.report = data;
+    renderReport(data);
+    go("page-report");
+  } catch (err) {
+    if (err.status === 410) return;
+    if (err.status === 409) {
+      toast(err.message);
+      if (err.data && err.data.error && err.data.error.code === "task_paused") {
+        openAnalyze(taskId);
+      }
+      return;
+    }
+    toast(err.message);
+  }
+}
+
+async function loadSample() {
+  try {
+    var data = await api("/api/sample-report");
+    closeLive();
+    S.sample = true;
+    S.report = data;
+    S.taskId = null;
+    renderReport(data);
+    go("page-report");
+    toast("这是示例报告（虚构文献），无需消耗额度");
+  } catch (err) {
+    if (err.status !== 401) toast("示例报告加载失败：" + err.message);
+  }
+}
+
+function renderReport(data) {
+  var ov = data.overview || {};
+  document.getElementById("sample-banner").classList.toggle("show", !!data.sample);
+  document.getElementById("r-disclaimer").innerHTML = "⚖️ " + esc(data.disclaimer || "");
+  document.getElementById("r-total").textContent = ov.total || 0;
+  document.getElementById("r-incl").textContent = ov.included || 0;
+  document.getElementById("r-gaps").textContent = ov.gaps || 0;
+  document.getElementById("r-topics").textContent = ov.topics || 0;
+  document.getElementById("r-time").textContent = ov.generated_at || "—";
+  var expiry = "";
+  if (data.sample) {
+    expiry = "示例数据 · 不占用额度、不保留任务";
+  } else if (data.expires_at) {
+    expiry = "报告保留至 " + data.expires_at + (data.remaining_text ? "（" + data.remaining_text + "）" : "");
+  }
+  document.getElementById("r-expiry").textContent = expiry;
+
+  var docxBtn = document.getElementById("btn-docx");
+  var pdfBtn = document.getElementById("btn-pdf");
+  docxBtn.disabled = !!data.sample;
+  pdfBtn.disabled = !!data.sample;
+
+  var warnCard = document.getElementById("r-warn-card");
+  var warnings = data.warnings || [];
+  if (warnings.length) {
+    warnCard.style.display = "block";
+    document.getElementById("r-warnings").innerHTML = warnings.map(function (w) {
+      return "<li>" + esc(w) + "</li>";
+    }).join("");
+  } else {
+    warnCard.style.display = "none";
+  }
+
+  document.getElementById("r-abstracts").innerHTML = renderAbstracts(data.abstracts || []);
+  document.getElementById("r-gaps-list").innerHTML = renderGaps(data.gaps || []);
+  document.getElementById("r-topics-list").innerHTML = renderTopics(data.topics || []);
+  renderMapping(data.mapping || []);
+  renderExcluded(data.excluded || []);
+}
+
+function renderAbstracts(items) {
+  if (!items.length) return '<p class="muted">本次没有可纳入分析的文献。</p>';
+  return items.map(function (item) {
+    var s = item.summary || {};
+    var title = s.title || item.title || item.filename;
+    var head = "<b>" + esc(item.paper_id) + " " + esc(title) + '</b> <span class="ph">' + esc(item.filename) + "</span>";
+    if (item.summary_status !== "done" || !s) {
+      return '<div class="sum-item" id="paper-' + esc(item.paper_id) + '">' + head +
+        '<br><span class="status bad">摘要失败</span> <span class="ph">' + esc(item.summary_error || "未知原因") + "</span></div>";
+    }
+    return '<div class="sum-item" id="paper-' + esc(item.paper_id) + '">' + head + "<br>" +
+      '<span class="ph">研究问题：</span>' + esc(s.research_question || "") + "<br>" +
+      '<span class="ph">方法：</span>' + esc((s.methods || []).join("；")) + "<br>" +
+      '<span class="ph">结论：</span>' + esc((s.conclusions || []).join("；")) + "<br>" +
+      '<span class="ph">局限：</span>' + esc((s.limitations || []).join("；")) + "</div>";
+  }).join("");
+}
+
+function renderGaps(gaps) {
+  if (!gaps.length) return '<p class="muted">本次没有通过溯源校验的研究缺口。</p>';
+  return gaps.map(function (g) {
+    var ids = g.paper_ids || [];
+    var tags = ids.map(function (id) { return '<span class="tag">#' + esc(id) + "</span>"; }).join("");
+    var first = ids[0] || "";
+    var more = ids.length > 1 ? "（另见 #" + ids.slice(1).join("、#") + "）" : "";
+    var quotes = (g.quotes || []).map(function (q) {
+      return '<div class="quote">原文引句（' + esc(q.paper_id) + "）：“" + esc(q.quote) + "”</div>";
+    }).join("");
+    return '<div class="gap-item"><b>缺口 ' + esc(g.id) + "：" + esc(g.title) + "</b>" + tags + "<br>" + esc(g.description) +
+      '<div class="ev" onclick="jumpToPaper(\'' + esc(first) + '\')">依据：文献 #' + esc(first) + esc(more) + " ↗</div>" + quotes + "</div>";
+  }).join("");
+}
+
+function renderTopics(topics) {
+  if (!topics.length) return '<p class="muted">本次没有产出候选选题。</p>';
+  return topics.map(function (t) {
+    var labels = (t.source_gap_labels || []).join("、");
+    return '<div class="topic-item"><b>选题 ' + esc(t.id) + "：" + esc(t.title) + "</b><br>" +
+      '<span class="ph">来源缺口：</span>' + esc(labels || "未标注") +
+      ' · <span class="ph">可行性：</span>' + esc(t.feasibility) +
+      ' · <span class="ph">风险：</span>' + esc(t.risk) + "</div>";
+  }).join("");
+}
+
+function renderMapping(rows) {
+  var html = "<tr><th>编号</th><th>文件名</th><th>状态</th><th>说明</th></tr>";
+  html += rows.map(function (r) {
+    return "<tr><td>" + esc(r.number) + "</td><td>" + esc(r.filename) + "</td><td>" +
+      esc(r.status_text || r.status) + "</td><td>" + esc(r.reason || "") + "</td></tr>";
+  }).join("");
+  document.getElementById("r-map").innerHTML = html;
+}
+
+function renderExcluded(items) {
+  var card = document.getElementById("r-notin-card");
+  if (!items.length) {
+    card.style.display = "none";
+    document.getElementById("r-notin").innerHTML = "";
+    return;
+  }
+  card.style.display = "block";
+  document.getElementById("r-notin").innerHTML = items.map(function (f) {
+    return '<div class="checkline">✗ ' + esc(f.number) + " " + esc(f.filename) + " —— " + esc(f.reason) + "</div>";
+  }).join("");
+}
+
+function jumpToPaper(paperId) {
+  var el = document.getElementById("paper-" + paperId);
+  if (!el) {
+    toast("未找到该篇摘要");
+    return;
+  }
+  el.scrollIntoView({behavior: "smooth", block: "center"});
+  toast("已跳转到文献 #" + paperId + " 的摘要，请核验缺口依据");
+}
+
+async function exportReport(fmt) {
+  if (!S.report) {
+    toast("报告尚未生成");
+    return;
+  }
+  if (S.sample || !S.taskId) {
+    toast("示例报告不支持导出；请完成一次真实分析后导出。");
+    return;
+  }
+  var url = "/api/tasks/" + encodeURIComponent(S.taskId) + "/export/" + fmt;
+  try {
+    var resp = await fetch(url, {credentials: "same-origin"});
+    var ct = resp.headers.get("content-type") || "";
+    if (resp.status === 401) { handleAuthExpired(); return; }
+    if (ct.indexOf("application/json") >= 0) {
+      var data = await resp.json();
+      if (data.fallback === "print") {
+        toast(data.message || "已降级为网页打印为 PDF");
+        window.open(data.print_url, "_blank");
+        return;
+      }
+      throw new Error(data && data.error ? data.error.message : "导出失败");
+    }
+    if (!resp.ok) {
+      throw new Error("导出失败，请重试");
+    }
+    var blob = await resp.blob();
+    var a = document.createElement("a");
+    var objUrl = URL.createObjectURL(blob);
+    a.href = objUrl;
+    a.download = fmt === "docx" ? "文献缺口分析报告.docx" : "文献缺口分析报告.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1000);
+    toast("导出已开始下载");
+  } catch (err) {
+    toast("导出失败：" + err.message);
+  }
+}
+
+/* ---------------- 启动 ---------------- */
+window.addEventListener("DOMContentLoaded", async function () {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "1") document.getElementById("demo-panel").classList.remove("hidden");
+  } catch (e) {}
+  await checkAuth();
+});
+</script>
+</body>
+</html>
