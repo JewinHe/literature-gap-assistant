@@ -107,3 +107,9 @@
 - [2026-12-01 11:30] v0.11 | 失败与阻塞 | PM | GitHub 推送受阻：git 直连 github.com:443 被重置（api.github.com 可达、gh 建仓已成功），.gitconfig 配置的代理 127.0.0.1:7890 当前未监听。仓库 JewinHe/literature-gap-assistant 已创建，仅剩 push 未完成。待用户启动代理后重试 | 网络诊断（curl/git 实测） | 无（远程仓库已建） | 用户启动代理后重试 git push | 待确认
 
 - [2026-12-01 11:35] v0.11 | 版本发布 | PM | GitHub 推送完成：代理 127.0.0.1:7890 就绪，git push 成功，仓库 https://github.com/JewinHe/literature-gap-assistant（public）main 分支上线，含全部源码/文档/决策台账/版本快照 | 网络恢复 | 远程仓库 main（commit d175b1e） | 交付链接已写入 06-MVP/README.md | 已确认
+
+- [2026-12-01 13:36] v0.4 | 用户提示词全文 | 用户 → PM | 原文：「请将MVP中多轮修复的结果更新到原型中去」 | 用户提供 | prototype.html（待改） | 同步 MVP UI 修复回原型 | 已确认
+
+- [2026-12-01 13:36] v0.4 | 范围变更 | 用户 ↔ PM | 范围确认：把 app/static/index.html（MVP v0.10）多轮 UI 修复回填到原型 prototype.html，升 v0.4；不改变原型的模拟（Mock）演示性质与主线逻辑。回填内容：emoji→SVG、眼睛按钮、流光动画、合成阶段 spinner、会话文案、登录不披露账号规则、暂停提示、导出文件名时间戳 | 用户提示词 | prototype.html、CHANGELOG.md、提交包 05-原型/ | 执行回填并升版 | 已确认
+
+- [2026-12-01 13:36] v0.4 | 版本发布 | PM | prototype.html 升级 v0.4（同步 MVP v0.10 UI）：17 个内联 SVG 替换 emoji、登录/配Key 密码眼睛按钮、进度条双层流光、合成阶段 spinner、会话文案「同一账号=同一会话」、登录错误与脚注删除账号规则披露、暂停提示注明与导航无关、导出模拟提示加时间戳、徽标标题 v0.4。v0.3 已快照 versions/prototype_v0.3_1201.html；提交包 05-原型/ 已同步 v0.4 与四版快照并重生成 6 张截图 | 用户提示词 | prototype.html、versions/prototype_v0.3_1201.html、CHANGELOG.md、提交包 05-原型/ | 提交 GitHub | 已确认
