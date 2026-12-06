@@ -364,7 +364,7 @@ a{color:#c4b5fd}
 
 <script>
 /* ============ 原型状态 ============ */
-const S = {session:null, user:null, isAdmin:false, keyConfigured:false, files:[], report:null, timer:null, mockFiles:[]};
+const S = {session:null, user:null, isAdmin:false, keyConfigured:false, keyVerified:false, files:[], report:null, timer:null, mockFiles:[]};
 const MOCK = {
   abstracts:[
     {t:"大语言模型在教育测评中的应用综述",a:"Wang & Li (2024)",s:["评测了12个LLM在自动阅卷场景的准确率","实验对比+基准测试","中等规模模型即可达到85%评分一致性","仅在英语测试集验证，中文场景未知"]},
@@ -396,11 +396,14 @@ function toggleAdminUI(){
 function prepareStartPage(){
   const warn=document.getElementById('key-missing-warn');
   const s=document.getElementById('btn-start');
-  if(S.keyConfigured){
+  if(S.keyConfigured&&S.keyVerified){
     if(warn)warn.classList.add('hidden');
     if(s)s.disabled=false;
+  }else if(S.keyConfigured){
+    if(warn){warn.textContent='⚠️ 管理员保存的 API Key 尚未通过连接测试，暂无法开始分析。请联系管理员（admin）在「系统配置」中重新测试并保存后再试。';warn.classList.remove('hidden');}
+    if(s)s.disabled=true;
   }else{
-    if(warn)warn.classList.remove('hidden');
+    if(warn){warn.textContent='⚠️ 管理员尚未配置 API Key，当前无法开始分析。请联系管理员（admin 账号）登录后在「系统配置」中配置，再回来重试。';warn.classList.remove('hidden');}
     if(s)s.disabled=true;
   }
 }
@@ -471,9 +474,15 @@ function testKey(){
   },900);
 }
 function saveConfig(){
+  // 保存前先测试连接（演示：勾选 demo-keyfail 模拟失败）
+  if(document.getElementById('demo-keyfail').checked){
+    showErr('key-err','测试失败：API Key 无效（401）。配置未保存，请检查 Key 后重试。');
+    return;
+  }
   S.keyConfigured=true;
-  toast('✅ 全局 Key 已保存（原型演示）。user / demo 账号现在可直接使用。');
-  document.getElementById('key-err').classList.remove('show');
+  S.keyVerified=true;
+  hideErr('key-err');
+  toast('✅ 连接测试通过，全局 Key 已保存（原型演示）。user / demo 账号现在可直接使用。');
 }
 function startAnalysis(){
   if(document.getElementById('btn-start').disabled)return;

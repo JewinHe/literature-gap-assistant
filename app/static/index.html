@@ -853,13 +853,23 @@ async function prepareStartPage() {
     S.globalModel = saved.model || "";
     var uh = document.getElementById("user-key-hint");
     var warn = document.getElementById("key-missing-warn");
-    if (saved.configured) {
-      if (uh) uh.textContent = "当前全局 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "）。";
+    if (saved.configured && saved.verified) {
+      if (uh) uh.textContent = "当前全局 Key（已通过测试）：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "）。";
       if (warn) warn.classList.add("hidden");
       if (btn) btn.disabled = false;
+    } else if (saved.configured) {
+      if (uh) uh.textContent = "";
+      if (warn) {
+        warn.textContent = "⚠️ 管理员保存的 API Key 尚未通过连接测试，暂无法开始分析。请联系管理员（admin）在「系统配置」中重新测试并保存后再试。";
+        warn.classList.remove("hidden");
+      }
+      if (btn) btn.disabled = true;
     } else {
       if (uh) uh.textContent = "";
-      if (warn) warn.classList.remove("hidden");
+      if (warn) {
+        warn.textContent = "⚠️ 管理员尚未配置 API Key，当前无法开始分析。请联系管理员（admin 账号）登录后在「系统配置」中配置，再回来重试。";
+        warn.classList.remove("hidden");
+      }
       if (btn) btn.disabled = true;
     }
     await refreshEstimate();
@@ -879,16 +889,16 @@ async function saveConfig() {
   }
   var btn = document.getElementById("btn-save-key");
   btn.disabled = true;
-  btn.textContent = "保存中…";
+  btn.textContent = "测试并保存中…";
   try {
     var res = await api("/api/keys", {
       method: "POST",
       body: {vendor: S.vendor, base_url: getBaseUrl(), model: model, api_key: key}
     });
-    showOk("key-ok", "✅ 全局 Key 已保存（" + (res.key_hint || "****") + "）。user / demo 账号现在可直接使用。");
+    showOk("key-ok", "✅ 连接测试通过，全局 Key 已保存（" + (res.key_hint || "****") + "）。user / demo 账号现在可直接使用。");
     S.globalVendor = res.vendor;
     S.globalModel = res.model;
-    document.getElementById("key-hint").textContent = "已保存全局 Key：" + (res.key_hint || "****") + "（" + res.vendor + " / " + res.model + "）。";
+    document.getElementById("key-hint").textContent = "已保存全局 Key（已通过测试）：" + (res.key_hint || "****") + "（" + res.vendor + " / " + res.model + "）。";
   } catch (err) {
     if (err.status !== 401) showErr("key-err", err.message);
   } finally {

@@ -173,7 +173,9 @@ CREATE TABLE IF NOT EXISTS system_config (
     api_key_enc TEXT NOT NULL,
     key_hint TEXT NOT NULL,
     updated_by TEXT NOT NULL,
-    updated_at REAL NOT NULL
+    updated_at REAL NOT NULL,
+    verified INTEGER NOT NULL DEFAULT 0,
+    verified_at REAL
 );
 
 CREATE TABLE IF NOT EXISTS tasks (
@@ -282,6 +284,12 @@ def init_db() -> None:
     with db() as conn:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        # 迁移：旧库的 system_config 可能缺 verified / verified_at 列
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(system_config)")}
+        if "verified" not in cols:
+            conn.execute("ALTER TABLE system_config ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
+        if "verified_at" not in cols:
+            conn.execute("ALTER TABLE system_config ADD COLUMN verified_at REAL")
 
 
 # ---------------------------------------------------------------------------
@@ -323,16 +331,20 @@ def get_model_config() -> sqlite3.Row | None:
 
 
 def save_model_config(
-    vendor: str, base_url: str, model: str, api_key: str, updated_by: str
+    vendor: str, base_url: str, model: str, api_key: str, updated_by: str,
+    verified: int = 0,
 ) -> None:
-    """保存全局模型接入配置（仅 admin 调用）。Key 只以密文落库。"""
+    """保存全局模型接入配置（仅 admin 调用）。Key 只以密文落库。
+
+    verified：本次保存是否已通过连接测试（1=测试通过，0=未通过/未测试）。
+    """
     ts = now_ts()
     with db() as conn:
         conn.execute(
             """
             INSERT INTO system_config(id, vendor, base_url, model, api_key_enc,
-                key_hint, updated_by, updated_at)
-            VALUES(1,?,?,?,?,?,?,?)
+                key_hint, updated_by, updated_at, verified, verified_at)
+            VALUES(1,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET
                 vendor=excluded.vendor,
                 base_url=excluded.base_url,
@@ -340,10 +352,13 @@ def save_model_config(
                 api_key_enc=excluded.api_key_enc,
                 key_hint=excluded.key_hint,
                 updated_by=excluded.updated_by,
-                updated_at=excluded.updated_at
+                updated_at=excluded.updated_at,
+                verified=excluded.verified,
+                verified_at=excluded.verified_at
             """,
             (vendor, base_url, model, encrypt_secret(api_key),
-             key_hint(api_key), updated_by, ts),
+             key_hint(api_key), updated_by, ts, verified,
+             ts if verified else None),
         )
 
 

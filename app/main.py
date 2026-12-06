@@ -341,7 +341,8 @@ def _model_config_public() -> dict:
     cfg = storage.get_model_config()
     if cfg is None:
         return {"configured": False, "vendor": None, "base_url": None,
-                "model": None, "key_hint": None, "updated_at": None, "updated_by": None}
+                "model": None, "key_hint": None, "updated_at": None, "updated_by": None,
+                "verified": False, "verified_at": None}
     return {
         "configured": True,
         "vendor": cfg["vendor"],
@@ -350,6 +351,8 @@ def _model_config_public() -> dict:
         "key_hint": cfg["key_hint"],
         "updated_at": fmt_ts_full(cfg["updated_at"]),
         "updated_by": cfg["updated_by"],
+        "verified": bool(cfg["verified"]),
+        "verified_at": fmt_ts_full(cfg["verified_at"]) if cfg["verified_at"] else None,
     }
 
 
@@ -492,11 +495,22 @@ async def get_keys(session=Depends(auth.current_session)):
 async def save_keys(body: KeyIn, session=Depends(auth.current_session)):
     _require_admin(session)
     cred = _resolve_credentials(body.vendor, body.base_url, body.model, body.api_key)
+    # 保存前先测试连接：通过才落库并标记 verified，失败则拒绝保存
+    result = await llm.test_connection(
+        cred["vendor"], cred["base_url"], cred["model"], cred["api_key"]
+    )
+    if not result.get("ok"):
+        raise ApiError(
+            400, "key_test_failed",
+            "连接测试失败：" + result.get("message", "未知错误") +
+            "。配置未保存，请检查 API Key 后重试。",
+        )
     storage.save_model_config(cred["vendor"], cred["base_url"], cred["model"],
-                              cred["api_key"], session["username"])
+                              cred["api_key"], session["username"], verified=1)
     pub = _model_config_public()
     pub["is_admin"] = True
-    return {"ok": True, **pub}
+    return {"ok": True, "verified": True,
+            "test_message": result.get("message", ""), **pub}
 
 
 @app.post("/api/keys/test")
@@ -774,6 +788,13 @@ async def start_task(task_id: str, body: StartIn, request: Request,
         raise ApiError(409, "already_started", "该任务已启动，请查看任务状态或报告。")
 
     cred = _resolve_credentials()
+    cfg = storage.get_model_config()
+    if cfg is None or not int(cfg["verified"] or 0):
+        raise ApiError(
+            400, "key_not_verified",
+            "管理员保存的 API Key 尚未通过连接测试，暂无法开始分析。"
+            "请联系管理员（admin）在「系统配置」中重新测试并保存后再试。",
+        )
     parsable = int(row["parsable_count"] or 0)
     if parsable == 0:
         with db() as conn:
