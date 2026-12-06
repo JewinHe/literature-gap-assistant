@@ -238,8 +238,8 @@ a{color:#c4b5fd}
 <div id="page-key" class="page">
 <header><div class="inner"><span class="logo"><svg class="ic ic-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user3">user</b></span></div></header>
 <div class="container">
-<div class="step-bar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
-<p style="margin-bottom:12px"><button class="btn secondary small" onclick="backFromKey()">← 返回上一步</button></p>
+<div class="step-bar" id="key-stepbar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" id="key-back" onclick="backFromKey()">← 返回上一步</button></p>
 <div class="card">
 <h2 id="key-title">系统配置（API Key）</h2>
 <div class="tips" id="key-tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
@@ -874,6 +874,10 @@ async function prepareKeyPage() {
     }
     keyInput.value = "";
     if (startCard) startCard.classList.toggle("hidden", !!S.configMode);
+    var stepbar = document.getElementById("key-stepbar");
+    if (stepbar) stepbar.classList.toggle("hidden", !!S.configMode);
+    var backBtn = document.getElementById("key-back");
+    if (backBtn) backBtn.textContent = S.configMode ? "← 返回首页" : "← 返回上一步";
     await refreshEstimate();
   } catch (err) {
     if (err.status !== 401) showErr("key-err", err.message);

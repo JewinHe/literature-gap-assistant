@@ -221,8 +221,8 @@ a{color:#c4b5fd}
 <div id="page-key" class="page">
 <header><div class="inner"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user3">user</b></span></div></header>
 <div class="container">
-<div class="step-bar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
-<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-upload')">← 返回上一步</button></p>
+<div class="step-bar" id="key-stepbar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" id="key-back" onclick="backFromKey()">← 返回上一步</button></p>
 <div class="card">
 <h2 id="key-title">系统配置（API Key）</h2>
 <div class="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
@@ -354,7 +354,7 @@ a{color:#c4b5fd}
 
 <script>
 /* ============ 原型状态 ============ */
-const S = {session:null, user:null, isAdmin:false, files:[], report:null, timer:null, mockFiles:[]};
+const S = {session:null, user:null, isAdmin:false, configMode:false, files:[], report:null, timer:null, mockFiles:[]};
 const MOCK = {
   abstracts:[
     {t:"大语言模型在教育测评中的应用综述",a:"Wang & Li (2024)",s:["评测了12个LLM在自动阅卷场景的准确率","实验对比+基准测试","中等规模模型即可达到85%评分一致性","仅在英语测试集验证，中文场景未知"]},
@@ -390,7 +390,17 @@ function toggleAdminUI(){
   const s=document.getElementById('btn-start');
   if(s)s.disabled=S.isAdmin;   // admin 需先保存/测试，user/demo 直接用全局 Key
 }
-function goConfig(){if(!S.isAdmin){toast('仅 admin 账号可配置 API Key。');return;}go('page-key');toggleAdminUI();document.getElementById('btn-start').disabled=true;}
+function setConfigModeUI(mode){
+  S.configMode=!!mode;
+  const sb=document.getElementById('key-stepbar');
+  if(sb)sb.classList.toggle('hidden',!!mode);
+  const sc=document.getElementById('start-card');
+  if(sc)sc.classList.toggle('hidden',!!mode);
+  const bk=document.getElementById('key-back');
+  if(bk)bk.textContent=mode?'← 返回首页':'← 返回上一步';
+}
+function backFromKey(){go(S.configMode?'page-home':'page-upload');}
+function goConfig(){if(!S.isAdmin){toast('仅 admin 账号可配置 API Key。');return;}setConfigModeUI(true);go('page-key');toggleAdminUI();document.getElementById('btn-start').disabled=true;}
 function togglePw(){const i=document.getElementById('login-pass'),b=document.getElementById('pw-eye');if(i.type==='password'){i.type='text';b.textContent='🙈';}else{i.type='password';b.textContent='👁';}}
 function togglePwById(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='🙈';}else{i.type='password';btn.textContent='👁';}}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(S.timer);S.timer=setTimeout(()=>t.classList.remove('show'),2600);}
@@ -434,6 +444,7 @@ function uploadNext(){
   if(ok===0){showErr('upload-err','未找到可解析文献（0 篇）。请检查文件是否为文本型 PDF。本次任务不消耗当日额度（已返还）。');return;}
   if(ok<3){showErr('upload-err','可解析文献不足 3 篇：跨文献缺口识别至少需要 3 篇。可返回补充，或继续仅生成逐篇摘要（不进入缺口/选题阶段）。');return;}
   go('page-key');
+  setConfigModeUI(false);
   toggleAdminUI();
   document.getElementById('cost-estimate').textContent=`费用预估：约 ${(ok*1.5).toFixed(1)} 万 input tokens（${ok} 篇 × 约1.5万/篇），按管理员配置的 Key 计费。确认后开始。`;
 }

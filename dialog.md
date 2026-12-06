@@ -135,3 +135,5 @@
 - [2026-12-06 12:08] v0.11 | 失败与阻塞 | PM | 提交包目录 2026210406-何继文-缺口挖掘助手/ 内容被外部清理（仅剩 screenshots，疑为 Downloads\Temp 目录被系统清理旧文件）。根目录源文件完好，已按附录A结构完整重建提交包（36 文件），无数据丢失 | 目录检查 | 提交包各文件 | 重建后校验并提交 | 已确认
 
 - [2026-12-06 12:08] v0.11 | 版本发布 | PM | 完成「API Key 全局配置」改造：app 升级 v0.11（auth/storage/main/static），prototype 升级 v0.5（同步改造 + 7 张截图重生成）；v0.10/v0.4 快照已入 versions/（app_auth/app_storage/app_main/app_static_index_v0.10_1206、prototype_v0.4_1206）；CHANGELOG 对照表与记录已更新；README/DEPLOY/06-MVP README 账号说明已同步；提交包重建 | 用户提示词 | app/、prototype.html、versions/、CHANGELOG.md、README.md、DEPLOY.md、提交包 | 提交 GitHub | 已确认
+
+- [2026-12-06 12:17] v0.11 | 范围变更 | 用户 → PM | 用户反馈 admin「系统配置」应为独立页：仅用于配置 API Key，配置完成后不出现「确认费用并开始分析」，顶部导航条（上传文献/开始分析/分析/报告）也不应出现。修订：admin 系统配置模式（configMode）下隐藏步骤条与「开始分析前」卡片，返回按钮改「返回首页」；普通用户分析流程（上传→开始分析）不受影响。app 与 prototype 同步 | 用户反馈 | app/static/index.html、prototype.html | 修订并重生成截图 | 已确认
