@@ -143,3 +143,5 @@
 - [2026-12-06 13:11] v0.11 | 失败与阻塞 | 用户 → PM | 用户报告：admin 首次登录后首页不显示「系统配置」菜单，刷新后才出现。根因：`/api/auth/login` 响应漏返回 `is_admin` 字段（`/api/auth/me` 有），前端登录用 `setUser(data.username, data.is_admin)` 拿到 undefined → S.isAdmin=false → 卡片隐藏；刷新走 checkAuth(/api/auth/me) 才拿到正确值。修复：登录响应补 `is_admin: username == "admin"` | 代码排查 | app/main.py | 修复并验证 | 已确认
 
 - [2026-12-06 13:26] v0.11 | 范围变更 | 用户 → PM | 用户要求：① 系统配置页「保存配置」时也要测试连接 ② 所有用户开始分析前都要判断保存的 Key 是否测试通过。实现：system_config 增加 verified/verified_at 字段；POST /api/keys 保存前先测试连接，通过才落库（verified=1），失败返回 400 key_test_failed 不保存；start_task 校验 verified，未通过返回 400 key_not_verified；前端 saveConfig 改为「测试并保存」、prepareStartPage 按 configured+verified 区分提示（未配置 / 未通过测试） | 用户反馈 | app/storage.py、app/main.py、app/static/index.html、prototype.html | 实现并验证（22 项测试仍全 PASS） | 已确认
+
+- [2026-12-06 15:27] v0.11 | 版本发布 | PM | 用户确认「程序没问题了」，要求更新作业所有文档。已将六份文档同步到最终实现：API Key 由各用户 BYOK 改为 admin 全局配置（保存前测试、通过才落库并标记 verified、启动前校验）；账号 admin/user/demo（admin=Admin123!@#）；配 Key 环节移出主线、独立为 admin「系统配置」页。文档升版（01/02/04/05→v0.3，03/06→v0.2），改动前快照入 versions/，CHANGELOG 对照表与记录更新 | 用户提示词 | 01-06 文档、CHANGELOG.md、versions/ | 同步提交包并提交 GitHub | 已确认
