@@ -121,3 +121,17 @@
 - [2026-12-06 11:26] v0.11 | 需求与范围确认 | 用户 → PM | 用户指出老师要求「公网可访问的真实环境」（GitHub 代码仓库不够）。方案选型：Render 免费托管（用户 AskUserQuestion 选择）。已核对应用可部署性：环境变量驱动（LITGAP_DATA_DIR/SECRET_KEY/LLM_MOCK）、SSE+进程内 asyncio 单进程、X-Forwarded-For 正确取客户端 IP、/api/health 就绪、PDF 导出缺 Chrome 自动降级 | 用户反馈 + 代码核查 | render.yaml、DEPLOY.md、README.md | 准备部署配置并指导用户执行 Render 部署 | 已确认
 
 - [2026-12-06 11:26] v0.11 | 版本发布 | PM | 新增 `render.yaml`（Render Blueprint：runtime=python、build=pip install、start=uvicorn app.main:app --port $PORT、LITGAP_SECRET_KEY 自动生成、health=/api/health、autoDeploy）与 `DEPLOY.md`（注册→Blueprint→连接仓库→部署→验证→注意事项六节），README 增公网部署入口 | 用户提示词 | render.yaml、DEPLOY.md、README.md | 用户按 DEPLOY.md 注册 Render 并部署；拿到链接后回填 | 已确认
+
+- [2026-12-06 11:42] v0.11 | 用户提示词全文 | 用户 → PM | 原文：「现在需要更改提供API Key的方式，更改为admin账号配置并保存，user账号登录后直接使用admin配置的API Key；admin的默认密码修改为Admin123!@#；另外再增加一个新用户demo，和user规则类似；原型和代码实现均需要修改」 | 用户提供 | app/、prototype.html（待改） | 修改原型与代码 | 已确认
+
+- [2026-12-06 11:42] v0.11 | 范围变更 | 用户 ↔ PM | 三项变更+两处默认假设（已确认口径）：① API Key 由「各会话 BYOK」改为「admin 全局配置并保存，user/demo 登录后直接使用」② admin 密码改 `Admin123!@#`③ 新增 demo 账号。默认假设：user=`user123`、demo=`demo123`（沿用用户名+123 规则）；admin 配置完整模型接入（vendor/model/base_url/key）。流程：admin 在「系统配置」页一次性保存，主流程（上传→开始分析）全员跳过配 Key 直接用全局 Key | 用户提示词 + PM 设计 | app/auth.py、app/storage.py、app/main.py、app/static/index.html、prototype.html | 实现原型与代码（代码走三权分立） | 已确认
+
+- [2026-12-06 12:08] v0.11 | 失败与阻塞 | PM | 三权分立后台 Agent 被运行环境终止（Auto mode 安全检查不可用，与历史 dialog 16:00 记录同因）：Test 子代理设计了用例与脚本 tests/test_apikey_global.py 但无法运行 Python/Bash；Accept 子代理同理无法执行。按纪律降级：Test 由主会话执行（只运行脚本、不改实现），Accept 由主会话只读判定，执行主体已如实标注 | 运行环境通知 | tests/report.md | 降级执行 Test/Accept 并留痕 | 已确认
+
+- [2026-12-06 12:08] v0.11 | 测试与验收结论 | Test（主会话降级执行） | 运行 tests/test_apikey_global.py：A1–A4 共 22 项全部 PASS（账号登录/admin 旧密码拒绝/全局配置保存/is_admin 标志/非 admin 403/未配置 400 admin_not_configured/配置后 user 启动用全局 Key 跑通 report_ready）。非阻断观察 3 条已记录（错误优先级、续跑复用旧 Key、换 SECRET_KEY 密文失效） | 脚本输出 | tests/report.md、tests/test_apikey_global.py | 提交 Accept 判定 | 已确认
+
+- [2026-12-06 12:08] v0.11 | 测试与验收结论 | Accept（主会话降级执行，只读） | 对照用户要求逐条判定：① admin 全局配置并保存 Key、user/demo 直接使用 → PASS（A2/A4b 证据）② admin 密码 Admin123!@# → PASS（A1）③ 新增 demo 账号（同 user 规则）→ PASS（A1/A3）④ 原型与代码均改 → PASS（prototype v0.5 + app v0.11）。验收结论：通过（建议性结论，最终验收权归用户） | tests/report.md × 用户要求 | 无（只读） | 提交用户终裁 | 已确认
+
+- [2026-12-06 12:08] v0.11 | 失败与阻塞 | PM | 提交包目录 2026210406-何继文-缺口挖掘助手/ 内容被外部清理（仅剩 screenshots，疑为 Downloads\Temp 目录被系统清理旧文件）。根目录源文件完好，已按附录A结构完整重建提交包（36 文件），无数据丢失 | 目录检查 | 提交包各文件 | 重建后校验并提交 | 已确认
+
+- [2026-12-06 12:08] v0.11 | 版本发布 | PM | 完成「API Key 全局配置」改造：app 升级 v0.11（auth/storage/main/static），prototype 升级 v0.5（同步改造 + 7 张截图重生成）；v0.10/v0.4 快照已入 versions/（app_auth/app_storage/app_main/app_static_index_v0.10_1206、prototype_v0.4_1206）；CHANGELOG 对照表与记录已更新；README/DEPLOY/06-MVP README 账号说明已同步；提交包重建 | 用户提示词 | app/、prototype.html、versions/、CHANGELOG.md、README.md、DEPLOY.md、提交包 | 提交 GitHub | 已确认

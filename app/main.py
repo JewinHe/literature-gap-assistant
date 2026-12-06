@@ -337,50 +337,39 @@ def _task_view(row) -> dict:
     }
 
 
-def _session_key_public(session_id: str) -> dict:
-    row = query_one("SELECT * FROM session_keys WHERE session_id=?", (session_id,))
-    if row is None:
+def _model_config_public() -> dict:
+    cfg = storage.get_model_config()
+    if cfg is None:
         return {"configured": False, "vendor": None, "base_url": None,
-                "model": None, "key_hint": None, "updated_at": None}
+                "model": None, "key_hint": None, "updated_at": None, "updated_by": None}
     return {
         "configured": True,
-        "vendor": row["vendor"],
-        "base_url": row["base_url"],
-        "model": row["model"],
-        "key_hint": row["key_hint"],
-        "updated_at": fmt_ts_full(row["updated_at"]),
+        "vendor": cfg["vendor"],
+        "base_url": cfg["base_url"],
+        "model": cfg["model"],
+        "key_hint": cfg["key_hint"],
+        "updated_at": fmt_ts_full(cfg["updated_at"]),
+        "updated_by": cfg["updated_by"],
     }
 
 
-def _save_session_key(session_id: str, vendor: str, base_url: str, model: str, api_key: str) -> None:
-    with db() as conn:
-        conn.execute(
-            """INSERT INTO session_keys(session_id, vendor, base_url, model, api_key_enc, key_hint, updated_at)
-               VALUES(?,?,?,?,?,?,?)
-               ON CONFLICT(session_id) DO UPDATE SET
-                 vendor=excluded.vendor, base_url=excluded.base_url, model=excluded.model,
-                 api_key_enc=excluded.api_key_enc, key_hint=excluded.key_hint,
-                 updated_at=excluded.updated_at""",
-            (session_id, vendor, base_url, model, storage.encrypt_secret(api_key),
-             key_hint(api_key), now_ts()),
-        )
-
-
-def _resolve_credentials(session_id: str, vendor: str | None, base_url: str | None,
-                         model: str | None, api_key: str | None) -> dict:
-    stored = query_one("SELECT * FROM session_keys WHERE session_id=?", (session_id,))
-    vendor = (vendor or (stored["vendor"] if stored else "") or "zhipu").strip().lower()
+def _resolve_credentials(vendor: str | None = None, base_url: str | None = None,
+                         model: str | None = None, api_key: str | None = None) -> dict:
+    """解析模型接入凭证：优先用显式参数，否则回落到 admin 保存的全局配置。"""
+    cfg = storage.get_model_config()
+    vendor = (vendor or (cfg["vendor"] if cfg else "") or "zhipu").strip().lower()
     if vendor not in llm.VENDORS:
         raise ApiError(400, "invalid_vendor", "未知厂商，请从预设中选择或使用自定义。")
     key = (api_key or "").strip()
-    if not key and stored:
-        key = storage.decrypt_secret(stored["api_key_enc"])
+    if not key and cfg:
+        key = storage.decrypt_secret(cfg["api_key_enc"])
     if not key:
-        raise ApiError(400, "missing_key", "请先粘贴 API Key（在厂商控制台创建）。")
-    resolved_base = llm.resolve_base_url(vendor, base_url or (stored["base_url"] if stored else None))
+        raise ApiError(400, "admin_not_configured",
+                       "管理员尚未配置 API Key。请使用 admin 账号登录并在「系统配置」中配置后重试。")
+    resolved_base = llm.resolve_base_url(vendor, base_url or (cfg["base_url"] if cfg else None))
     if vendor == "custom" and not resolved_base:
         raise ApiError(400, "missing_base_url", "自定义厂商必须填写 base_url。")
-    resolved_model = (model or (stored["model"] if stored else "") or llm.default_model(vendor)).strip()
+    resolved_model = (model or (cfg["model"] if cfg else "") or llm.default_model(vendor)).strip()
     if not resolved_model:
         raise ApiError(400, "missing_model", "请填写模型名。")
     return {
@@ -486,26 +475,33 @@ async def limits(request: Request, session=Depends(auth.current_session)):
     return storage.rate_limit_status(session["token"], auth.client_ip(request), now_ts())
 
 
+def _require_admin(session) -> None:
+    if session["username"] != "admin":
+        raise ApiError(403, "admin_only", "仅 admin 账号可配置 API Key。")
+
+
 @app.get("/api/keys")
 async def get_keys(session=Depends(auth.current_session)):
-    return _session_key_public(session["token"])
+    pub = _model_config_public()
+    pub["is_admin"] = session["username"] == "admin"
+    return pub
 
 
 @app.post("/api/keys")
 async def save_keys(body: KeyIn, session=Depends(auth.current_session)):
-    cred = _resolve_credentials(
-        session["token"], body.vendor, body.base_url, body.model, body.api_key
-    )
-    _save_session_key(session["token"], cred["vendor"], cred["base_url"],
-                      cred["model"], cred["api_key"])
-    return {"ok": True, **_session_key_public(session["token"])}
+    _require_admin(session)
+    cred = _resolve_credentials(body.vendor, body.base_url, body.model, body.api_key)
+    storage.save_model_config(cred["vendor"], cred["base_url"], cred["model"],
+                              cred["api_key"], session["username"])
+    pub = _model_config_public()
+    pub["is_admin"] = True
+    return {"ok": True, **pub}
 
 
 @app.post("/api/keys/test")
 async def test_key(body: KeyIn, session=Depends(auth.current_session)):
-    cred = _resolve_credentials(
-        session["token"], body.vendor, body.base_url, body.model, body.api_key
-    )
+    _require_admin(session)
+    cred = _resolve_credentials(body.vendor, body.base_url, body.model, body.api_key)
     result = await llm.test_connection(
         cred["vendor"], cred["base_url"], cred["model"], cred["api_key"]
     )
@@ -776,9 +772,7 @@ async def start_task(task_id: str, body: StartIn, request: Request,
             return {"task": _task_view(row), "idempotent_replay": True}
         raise ApiError(409, "already_started", "该任务已启动，请查看任务状态或报告。")
 
-    cred = _resolve_credentials(
-        session["token"], body.vendor, body.base_url, body.model, body.api_key
-    )
+    cred = _resolve_credentials()
     parsable = int(row["parsable_count"] or 0)
     if parsable == 0:
         with db() as conn:
@@ -825,8 +819,6 @@ async def start_task(task_id: str, body: StartIn, request: Request,
              "reset_at_text": lim["reset_at_text"], "limit": lim["ip_limit"]},
         )
 
-    _save_session_key(session["token"], cred["vendor"], cred["base_url"],
-                      cred["model"], cred["api_key"])
     ts = now_ts()
     with db() as conn:
         conn.execute(
@@ -858,15 +850,10 @@ async def resume_task(task_id: str, body: ResumeIn, request: Request,
     base_url = body.base_url or row["base_url"]
     model = body.model or row["model"] or llm.default_model(vendor)
     if body.api_key and body.api_key.strip():
-        cred = _resolve_credentials(session["token"], vendor, base_url, model, body.api_key)
+        cred = _resolve_credentials(vendor, base_url, model, body.api_key)
     else:
         key = storage.decrypt_secret(row["api_key_enc"] or "")
-        if not key:
-            stored = _session_key_public(session["token"])
-            if not stored["configured"]:
-                raise ApiError(400, "missing_key", "请粘贴新的 API Key 后续跑。")
-            cred = _resolve_credentials(session["token"], vendor, base_url, model, None)
-        else:
+        if key:
             cred = {
                 "vendor": vendor,
                 "base_url": llm.resolve_base_url(vendor, base_url),
@@ -874,11 +861,11 @@ async def resume_task(task_id: str, body: ResumeIn, request: Request,
                 "api_key": key,
                 "key_hint": key_hint(key),
             }
+        else:
+            cred = _resolve_credentials(vendor, base_url, model, None)
     if cred["vendor"] == "custom" and not cred["base_url"]:
         raise ApiError(400, "missing_base_url", "自定义厂商必须填写 base_url。")
 
-    _save_session_key(session["token"], cred["vendor"], cred["base_url"],
-                      cred["model"], cred["api_key"])
     ts = now_ts()
     with db() as conn:
         conn.execute(

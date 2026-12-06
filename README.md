@@ -5,7 +5,7 @@
 
 ## 一句话
 
-上传 ≤20 篇中英文学术论文 PDF，AI 三步分析（逐篇结构化摘要 → 跨文献缺口识别 → 选题推导），产出可溯源、可回看、可导出 docx/pdf 的选题建议报告。免费 + BYOK（模型费用用户自理）。
+上传 ≤20 篇中英文学术论文 PDF，AI 三步分析（逐篇结构化摘要 → 跨文献缺口识别 → 选题推导），产出可溯源、可回看、可导出 docx/pdf 的选题建议报告。免费，模型费用由管理员配置的 API Key 承担。
 
 ## 交付物索引
 
@@ -26,7 +26,7 @@ pip install -r requirements.txt
 python run_app.py            # http://localhost:8000
 ```
 
-测试账号 `admin` / `user`（密码 = 用户名 + 123）。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
+测试账号 `admin`（密码 `Admin123!@#`）/ `user`（`user123`）/ `demo`（`demo123`）。admin 登录后在「系统配置」配置全局 API Key 并保存，user / demo 直接使用。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
 
 ## 公网部署
 

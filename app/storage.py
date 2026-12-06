@@ -165,6 +165,17 @@ CREATE TABLE IF NOT EXISTS session_keys (
     updated_at REAL NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS system_config (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    vendor TEXT NOT NULL,
+    base_url TEXT NOT NULL,
+    model TEXT NOT NULL,
+    api_key_enc TEXT NOT NULL,
+    key_hint TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    updated_at REAL NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY,
     session_id TEXT NOT NULL,
@@ -303,6 +314,37 @@ def decrypt_secret(blob: str) -> str:
 
 def key_hint(api_key: str) -> str:
     return "****" + api_key[-4:] if len(api_key) >= 4 else "****"
+
+
+def get_model_config() -> sqlite3.Row | None:
+    """全局模型接入配置（由 admin 配置保存，供所有账号复用）。"""
+    with db() as conn:
+        return conn.execute("SELECT * FROM system_config WHERE id=1").fetchone()
+
+
+def save_model_config(
+    vendor: str, base_url: str, model: str, api_key: str, updated_by: str
+) -> None:
+    """保存全局模型接入配置（仅 admin 调用）。Key 只以密文落库。"""
+    ts = now_ts()
+    with db() as conn:
+        conn.execute(
+            """
+            INSERT INTO system_config(id, vendor, base_url, model, api_key_enc,
+                key_hint, updated_by, updated_at)
+            VALUES(1,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET
+                vendor=excluded.vendor,
+                base_url=excluded.base_url,
+                model=excluded.model,
+                api_key_enc=excluded.api_key_enc,
+                key_hint=excluded.key_hint,
+                updated_by=excluded.updated_by,
+                updated_at=excluded.updated_at
+            """,
+            (vendor, base_url, model, encrypt_secret(api_key),
+             key_hint(api_key), updated_by, ts),
+        )
 
 
 def split_origin(url: str) -> str:

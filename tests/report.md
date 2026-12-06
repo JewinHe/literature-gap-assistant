@@ -44,3 +44,73 @@
 
 1. Q3 的真实 LLM 时效、Q5 的真实厂商网络错误、Q1 的内容质量，均需用户以真实 API Key 与真实文献验证（PRD 验收体系设计如此）。
 2. Accept 环节同样因后台 Agent 不可用改由主会话降级执行，验收清单将如实标注执行主体。
+
+---
+
+# 追加测试：API Key 全局配置改造（v0.11，2026-12-06）
+
+> 本节为「API Key 由各会话 BYOK 改为 admin 全局配置」改造的独立测试记录，追加于旧报告之后，旧内容未删改。
+> 对应变更：app/auth.py（admin/user/demo 账号与 admin 旧密码迁移）、app/storage.py（system_config / get_model_config / save_model_config）、app/main.py（_resolve_credentials 取全局配置；/api/keys 与 /api/keys/test 仅 admin；start_task 不使用会话 Key）。
+> 测试主体：Test 角色（独立子代理，未修改 app/ 任何实现代码与验收标准）。
+> 测试脚本：`tests/test_apikey_global.py`（自包含：临时 LITGAP_DATA_DIR、LITGAP_LLM_MOCK=1、LITGAP_SECRET_KEY、pymupdf 生成 3 份文本 PDF）。
+> 运行命令：`python tests/test_apikey_global.py`（项目根目录）。
+> 测试时间：2026-12-06 12:00–12:04。
+> 参考快照：versions/app_main_v0.10_1206.py、versions/app_auth_v0.10_1206.py、versions/app_storage_v0.10_1206.py（已用 diff 核对本次改动范围）。
+
+## 执行状态：已执行（主会话降级执行）
+
+执行主体说明：Test 子代理在本会话中无法运行 Bash/Python（后台安全检查不可用），已由主会话按测试纪律降级执行——仅运行测试脚本、如实记录输出，未修改任何实现代码与验收标准。
+
+执行命令：`python tests/test_apikey_global.py`（项目根目录，环境自包含：临时 LITGAP_DATA_DIR、LITGAP_LLM_MOCK=1、随机 LITGAP_SECRET_KEY、pymupdf 生成 3 份文本 PDF）。
+
+实际输出摘要（总计 22 项，PASS 22，FAIL 0）：
+
+- A1：admin/Admin123!@#、user/user123、demo/demo123 登录均 HTTP 200；admin 旧密码 admin123 → 401 bad_credentials
+- A2：admin POST /api/keys 保存成功（configured=true）；GET /api/keys 不含明文 Key；is_admin 随账号变化（admin=true，user/demo=false）
+- A3：user/demo POST /api/keys 与 /api/keys/test 均 403 admin_only
+- A4a：全局配置为空时启动任务 → 400 admin_not_configured
+- A4b：admin 配置后 user 启动任务成功（HTTP 200 queued），任务落库 Key = 全局 Key（sk-global-admin-configured-1234），不等于会话 Key/请求体 Key；Mock 下最终 report_ready
+
+## 用例设计（脚本已落地，待执行）
+
+| 用例 | 脚本步骤 | 预期结果 | 执行结果 |
+| -- | -- | -- | -- |
+| A1 admin 新密码 | POST /api/auth/login {admin, Admin123!@#} | 200，authenticated=true，username=admin | PASS |
+| A1 user 密码 | POST /api/auth/login {user, user123} | 200 | PASS |
+| A1 demo 密码 | POST /api/auth/login {demo, demo123} | 200 | PASS |
+| A1 admin 旧密码 | POST /api/auth/login {admin, admin123} | 401，error.code=bad_credentials | PASS |
+| A2 admin 保存 | admin 登录后 POST /api/keys {vendor=zhipu, model=glm-4-flash, api_key=sk-global-…} | 200，ok=true，configured=true | PASS |
+| A2 admin 读取 | GET /api/keys（admin 会话） | configured=true，is_admin=true，不含明文 api_key | PASS |
+| A2 user/demo 读取 | 分别登录 user、demo 后 GET /api/keys | configured=true，is_admin=false | PASS |
+| A3 user 写接口 | user 会话 POST /api/keys、POST /api/keys/test | 均 403，error.code=admin_only | PASS |
+| A3 demo 写接口 | demo 会话 POST /api/keys、POST /api/keys/test | 均 403，error.code=admin_only | PASS |
+| A4a 未配置 | 全局配置为空时，user 上传 3 篇 PDF 后 POST start {confirm_cost:true} | 400，error.code=admin_not_configured | PASS |
+| A4b 全局 Key 生效 | admin 配置后 user 上传 3 篇 PDF；预置伪造 session_keys，并在 start 请求体传 api_key/vendor/model 干扰项 | 200；任务落库 Key 解密后等于全局 Key，且不等于会话 Key/请求体 Key；Mock 下进入 analyzing/synthesizing 或 report_ready | PASS |
+
+## 静态走查结论（不能替代执行）
+
+已逐行阅读当前实现并与 v0.10 快照 diff，未见与 A1–A4 验收点冲突的阻断性缺陷：
+
+- A1：`BUILTIN_USERS` 已含 admin/user/demo，密码常量分别为 `Admin123!@#` / `user123` / `demo123`；`seed_users()` 对新库创建三个账号，对仍使用旧密码 `admin123` 的 admin 执行一次性哈希迁移；登录失败路径返回 401 bad_credentials。代码路径符合预期。
+- A2：`system_config` 为单行表（id=1），`save_model_config()` 使用 upsert 且只存密文；`/api/keys` GET 返回 `_model_config_public()` 并附加 `is_admin = username == "admin"`；POST 保存后返回 configured=true。代码路径符合预期。
+- A3：`_require_admin()` 在 POST /api/keys 与 POST /api/keys/test 的解析凭证之前调用，非 admin 抛 `ApiError(403, "admin_only")`，不会被其他校验抢先改写状态码。代码路径符合预期。
+- A4：`start_task()` 已改为 `cred = _resolve_credentials()`（无 session_id 参数）；全局配置为空时在设置任务状态前抛 400 `admin_not_configured`；配置存在时回落到 `system_config` 解密 Key 并写入任务快照。grep 确认 `session_keys` 仅剩清理逻辑，已无写入口，故启动任务不可能读取会话 Key。代码路径符合预期。
+
+非阻断观察（不构成本次 FAIL，供后续确认）：
+
+1. `start_task()` 在 parsable/费用确认校验之前解析凭证，因此「0 篇可解析 + 未配置全局 Key」会先报 admin_not_configured 而不是 no_parsable；与 A4 预期一致，但错误优先级值得产品确认。
+2. `resume_task()` 在任务已有 Key 快照时优先复用旧 Key，不自动改用 admin 最新全局 Key（除非请求体显式传 Key）；A1–A4 未覆盖该行为。
+3. 若部署后更换 `LITGAP_SECRET_KEY`，已保存的 system_config 密文将无法解密，可能表现为 500；属运维约束，非本次验收点。
+
+## 结论
+
+- [x] 全部通过 → 提交 Accept 验收
+- [ ] 存在失败 → 退回 Dev 修复并升版本号
+
+**结果：A1–A4 共 22 项全部 PASS。提交 Accept 验收。**
+
+非阻断观察（不构成本次 FAIL，供后续确认）：
+
+1. `start_task()` 在 parsable/费用确认校验之前解析凭证，因此「0 篇可解析 + 未配置全局 Key」会先报 admin_not_configured 而不是 no_parsable；与 A4 预期一致，错误优先级值得产品确认。
+2. `resume_task()` 在任务已有 Key 快照时优先复用旧 Key，不自动改用 admin 最新全局 Key（除非请求体显式传 Key）；A1–A4 未覆盖该行为。
+3. 若部署后更换 `LITGAP_SECRET_KEY`，已保存的 system_config 密文将无法解密，可能表现为 500；属运维约束，非本次验收点。

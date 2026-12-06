@@ -10,10 +10,10 @@
 | 02-产品形态说明书.md | v0.2 | 2026-11-30 15:03 | versions/02-产品形态说明书_v0.1_1130.md |
 | 03-竞品分析报告.md | v0.1 | 2026-11-30 14:35 | — |
 | 04-PRD.md | v0.2 | 2026-11-30 15:03 | versions/04-PRD_v0.1_1130.md |
-| prototype.html | v0.4 | 2026-12-01 13:35 | versions/prototype_v0.3_1201.html |
+| prototype.html | v0.5 | 2026-12-06 12:00 | versions/prototype_v0.4_1206.html |
 | 05-试用脚本.md | v0.2 | 2026-12-01 14:36 | versions/05-试用脚本_v0.1_1201.md |
 | 06-开发计划.md | v0.1 | 2026-11-30 15:36 | — |
-| app/（MVP 代码） | v0.10 | 2026-12-01 10:40 | versions/app_main_v0.7_1201.py |
+| app/（MVP 代码） | v0.11 | 2026-12-06 12:00 | versions/app_main_v0.10_1206.py |
 
 ## 变更记录格式
 
@@ -188,3 +188,17 @@
 - 变更原因：作业交付前一致性检查——原引用「原型 v0.1」已过时（原型已同步至 v0.4），更新为「原型 v0.4」，并同步文档版本号；试用任务 A–D 与访谈题内容不变
 - 对应 dialog.md 记录：2026-12-01 14:36 一致性修订记录
 - 回滚方法：从 versions/ 复制 05-试用脚本_v0.1_1201.md 回项目根，去掉版本与日期后缀
+
+## v0.11 — 2026-12-06 12:00
+
+- 变更文件：app/auth.py、app/storage.py、app/main.py、app/static/index.html
+- 变更原因：用户要求「API Key 提供方式改为 admin 全局配置并保存，user/demo 登录后直接使用；admin 密码改 Admin123!@#；新增 demo 账号」。① 账号：内置 admin/user/demo，密码分别为 Admin123!@# / user123 / demo123（含 admin 旧密码 admin123 一次性迁移）② 新增 system_config 全局配置表 + get_model_config/save_model_config ③ 凭证解析 _resolve_credentials 改为从全局配置取 Key；未配置返回 admin_not_configured ④ /api/keys（POST）与 /api/keys/test（POST）改为仅 admin 可调用（非 admin 403）⑤ 启动任务/续跑改用全局配置，移除会话级 Key ⑥ 前端：admin 首页显示「系统配置」入口与配置表单+保存按钮；user/demo 的配 Key 页改为只读「使用管理员配置的 Key」+ 开始分析
+- 对应 dialog.md 记录：2026-12-06 12:00 范围变更与版本发布记录
+- 回滚方法：从 versions/ 复制 app_auth_v0.10_1206.py、app_storage_v0.10_1206.py、app_main_v0.10_1206.py、app_static_index_v0.10_1206.html 回 app/ 原路径并去掉版本与日期后缀
+
+## v0.5 — 2026-12-06 12:00
+
+- 变更文件：prototype.html
+- 变更原因：同步 MVP v0.11 的「admin 全局配置 Key」改造到原型：内置 admin/user/demo 账号（admin=Admin123!@#）、admin 首页「系统配置」入口、配 Key 页按角色切换（admin 配置表单 / user·demo 只读「使用管理员配置的 Key」）、文案更新（BYOK→管理员配置、下一步→开始分析）
+- 对应 dialog.md 记录：2026-12-06 12:00 范围变更与版本发布记录
+- 回滚方法：从 versions/ 复制 prototype_v0.4_1206.html 回项目根，去掉版本与日期后缀

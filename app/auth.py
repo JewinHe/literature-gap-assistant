@@ -24,7 +24,15 @@ from .storage import (
 )
 
 PBKDF2_ITERATIONS = 260_000
-BUILTIN_USERS = ("admin", "user")
+BUILTIN_USERS = ("admin", "user", "demo")
+# 内置账号默认密码（仅用于生成初始哈希，绝不存明文）
+BUILTIN_PASSWORDS = {
+    "admin": "Admin123!@#",
+    "user": "user123",
+    "demo": "demo123",
+}
+# admin 旧默认密码（用于一次性迁移到新密码）
+ADMIN_LEGACY_PASSWORD = "admin123"
 
 
 def hash_password(password: str, *, iterations: int = PBKDF2_ITERATIONS) -> str:
@@ -49,18 +57,26 @@ def verify_password(password: str, encoded: str) -> bool:
 
 
 def seed_users() -> None:
-    """创建内置 admin/user 账号。密码只以 PBKDF2 哈希形式落库。"""
+    """创建内置 admin/user/demo 账号。密码只以 PBKDF2 哈希形式落库。"""
     ts = now_ts()
     with db() as conn:
         for username in BUILTIN_USERS:
+            pwd = BUILTIN_PASSWORDS[username]
             existing = conn.execute(
-                "SELECT username FROM users WHERE username=?", (username,)
+                "SELECT username, password_hash FROM users WHERE username=?", (username,)
             ).fetchone()
             if existing is None:
-                # 密码 = 用户名 + 123（PRD §二）；此处仅用于生成哈希，绝不存明文。
                 conn.execute(
                     "INSERT INTO users(username, password_hash, created_at) VALUES(?,?,?)",
-                    (username, hash_password(username + "123"), ts),
+                    (username, hash_password(pwd), ts),
+                )
+            elif username == "admin" and verify_password(
+                ADMIN_LEGACY_PASSWORD, existing["password_hash"]
+            ):
+                # 一次性迁移：admin 旧默认密码 admin123 → Admin123!@#
+                conn.execute(
+                    "UPDATE users SET password_hash=? WHERE username=?",
+                    (hash_password(pwd), username),
                 )
 
 
@@ -197,6 +213,7 @@ def public_session_info(row: sqlite3.Row) -> dict:
     return {
         "authenticated": True,
         "username": row["username"],
+        "is_admin": row["username"] == "admin",
         "session_created_at": storage.fmt_ts_full(row["created_at"]),
         "session_expires_at": storage.fmt_ts_full(row["expires_at"]),
         "session_expires_ts": row["expires_at"],
