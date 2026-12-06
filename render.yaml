@@ -1,3 +1,5 @@
+# 注：本文件为 Render Blueprint 配置（Blueprint 为收费功能），仅供参考。
+# 免费部署请按 DEPLOY.md 用「New Web Service」手动配置（build/start/env 与本文件一致）。
 services:
   - type: web
     name: literature-gap-assistant
