@@ -35,6 +35,8 @@ python run_app.py            # http://localhost:8000
 - 老师/评审可直接打开使用；测试账号见上（`admin` 配置全局 API Key，`user` / `demo` 直接使用）。
 - 部署步骤见 [DEPLOY.md](DEPLOY.md)。
 
+> **免费版休眠与数据说明**：免费版 15 分钟无访问会休眠，首次打开需 30–60 秒冷启动唤醒（正常）；磁盘为临时盘，重新部署/重启会清空 admin 配置的 API Key 与上传数据（内置账号不丢）。详见 [DEPLOY.md](DEPLOY.md) 第四节。
+
 ## 工作纪律
 
 本项目遵循 `CLAUDE.md` 四条纪律：决策留痕（`dialog.md`）、纯文件版本管理（`versions/` + `CHANGELOG.md`）、代码开发三权分立（Dev/Test/Accept）、范围纪律。所有决策与迭代均有据可查。
