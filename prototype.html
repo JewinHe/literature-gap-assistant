@@ -217,20 +217,14 @@ a{color:#c4b5fd}
 </div>
 </div>
 
-<!-- ============ 页4：配置 Key ============ -->
-<div id="page-key" class="page">
+<!-- ============ 页4：系统配置（admin 独立页） ============ -->
+<div id="page-config" class="page">
 <header><div class="inner"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user3">user</b></span></div></header>
 <div class="container">
-<div class="step-bar" id="key-stepbar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
-<p style="margin-bottom:12px"><button class="btn secondary small" id="key-back" onclick="backFromKey()">← 返回上一步</button></p>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-home')">← 返回首页</button></p>
 <div class="card">
-<h2 id="key-title">系统配置（API Key）</h2>
-<div class="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
-<div id="user-key-note" class="hidden">
-<p class="muted">本工具使用<b>管理员（admin）统一配置</b>的 API Key，你无需自行配置或付费。</p>
-<p class="mini-note" style="margin-top:8px">当前全局 Key：由 admin 配置（原型演示）</p>
-</div>
-<div id="admin-config">
+<h2>系统配置（API Key）</h2>
+<div class="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用，无需各自配置。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
 <label>厂商</label>
 <select id="vendor">
 <option value="zhipu">智谱 AI（国内）</option>
@@ -256,6 +250,23 @@ a{color:#c4b5fd}
 </div>
 <p class="muted" style="margin-top:14px">测试连接会用最便宜的模型发送 1 个 token 验证，几乎不消耗额度。</p>
 </div>
+<div class="demo-panel">🎛 <b>试用演示开关（仅原型）</b><br>
+<label><input type="checkbox" id="demo-keyfail" onchange="toast(this.checked?'演示模式：测试连接将模拟 Key 无效(401)':'已关闭')"> 模拟「Key 无效」失败 </label>
+</div>
+</div>
+</div>
+
+<!-- ============ 页5：开始分析 ============ -->
+<div id="page-key" class="page">
+<header><div class="inner"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user6">user</b></span></div></header>
+<div class="container">
+<div class="step-bar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-upload')">← 返回上一步</button></p>
+<div class="card">
+<h2>开始分析</h2>
+<p class="muted">本工具使用<b>管理员（admin）统一配置</b>的 API Key，你无需自行配置或付费。</p>
+<p class="mini-note" id="user-key-hint" style="margin-top:8px">当前全局 Key：由 admin 配置（原型演示）</p>
+<div id="key-missing-warn" class="hidden" style="color:#fca5a5;font-size:15px;font-weight:600;background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.5);border-radius:8px;padding:14px 16px;margin:12px 0">⚠️ 管理员尚未配置 API Key，当前无法开始分析。请联系管理员（admin 账号）登录后在「系统配置」中配置，再回来重试。</div>
 </div>
 <div class="card" id="start-card">
 <h2>开始分析前</h2>
@@ -264,8 +275,7 @@ a{color:#c4b5fd}
 <p class="muted">确认后任务开始运行。预计耗时按篇数计算，中途可离开，回来可从「最近任务」回看。</p>
 </div>
 <div class="demo-panel">🎛 <b>试用演示开关（仅原型）</b><br>
-<label><input type="checkbox" id="demo-keyfail" onchange="toast(this.checked?'演示模式：测试连接将模拟 Key 无效(401)':'已关闭')"> 模拟「Key 无效」失败 </label>
-<label style="display:block;margin-top:6px"><input type="checkbox" id="demo-midfail" onchange="toast(this.checked?'演示模式：分析至第6篇将模拟余额耗尽暂停':'已关闭')"> 模拟「分析中途余额耗尽」暂停 </label>
+<label><input type="checkbox" id="demo-midfail" onchange="toast(this.checked?'演示模式：分析至第6篇将模拟余额耗尽暂停':'已关闭')"> 模拟「分析中途余额耗尽」暂停 </label>
 </div>
 </div>
 </div>
@@ -354,7 +364,7 @@ a{color:#c4b5fd}
 
 <script>
 /* ============ 原型状态 ============ */
-const S = {session:null, user:null, isAdmin:false, configMode:false, files:[], report:null, timer:null, mockFiles:[]};
+const S = {session:null, user:null, isAdmin:false, keyConfigured:false, files:[], report:null, timer:null, mockFiles:[]};
 const MOCK = {
   abstracts:[
     {t:"大语言模型在教育测评中的应用综述",a:"Wang & Li (2024)",s:["评测了12个LLM在自动阅卷场景的准确率","实验对比+基准测试","中等规模模型即可达到85%评分一致性","仅在英语测试集验证，中文场景未知"]},
@@ -382,25 +392,19 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
 function toggleAdminUI(){
   const card=document.getElementById('admin-config-card');
   if(card)card.classList.toggle('hidden',!S.isAdmin);
-  const cfg=document.getElementById('admin-config'),note=document.getElementById('user-key-note');
-  if(cfg)cfg.classList.toggle('hidden',!S.isAdmin);
-  if(note)note.classList.toggle('hidden',!!S.isAdmin);
-  const t=document.getElementById('key-title');
-  if(t)t.textContent=S.isAdmin?'系统配置（API Key）':'开始分析';
+}
+function prepareStartPage(){
+  const warn=document.getElementById('key-missing-warn');
   const s=document.getElementById('btn-start');
-  if(s)s.disabled=S.isAdmin;   // admin 需先保存/测试，user/demo 直接用全局 Key
+  if(S.keyConfigured){
+    if(warn)warn.classList.add('hidden');
+    if(s)s.disabled=false;
+  }else{
+    if(warn)warn.classList.remove('hidden');
+    if(s)s.disabled=true;
+  }
 }
-function setConfigModeUI(mode){
-  S.configMode=!!mode;
-  const sb=document.getElementById('key-stepbar');
-  if(sb)sb.classList.toggle('hidden',!!mode);
-  const sc=document.getElementById('start-card');
-  if(sc)sc.classList.toggle('hidden',!!mode);
-  const bk=document.getElementById('key-back');
-  if(bk)bk.textContent=mode?'← 返回首页':'← 返回上一步';
-}
-function backFromKey(){go(S.configMode?'page-home':'page-upload');}
-function goConfig(){if(!S.isAdmin){toast('仅 admin 账号可配置 API Key。');return;}setConfigModeUI(true);go('page-key');toggleAdminUI();document.getElementById('btn-start').disabled=true;}
+function goConfig(){if(!S.isAdmin){toast('仅 admin 账号可配置 API Key。');return;}go('page-config');}
 function togglePw(){const i=document.getElementById('login-pass'),b=document.getElementById('pw-eye');if(i.type==='password'){i.type='text';b.textContent='🙈';}else{i.type='password';b.textContent='👁';}}
 function togglePwById(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='🙈';}else{i.type='password';btn.textContent='👁';}}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(S.timer);S.timer=setTimeout(()=>t.classList.remove('show'),2600);}
@@ -412,7 +416,7 @@ document.getElementById('login-form').addEventListener('submit',e=>{
   e.preventDefault();
   const u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value;
   const ACCTS={admin:'Admin123!@#',user:'user123',demo:'demo123'};
-  if(ACCTS[u]&&p===ACCTS[u]){S.session=u+'-'+Date.now().toString(36);S.user=u;S.isAdmin=(u==='admin');['hdr-user','hdr-user2','hdr-user3','hdr-user4','hdr-user5','home-user'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=u;});hideErr('login-err');renderTasks();toggleAdminUI();go('page-home');toast('登录成功，同一账号登录即同一会话');}
+  if(ACCTS[u]&&p===ACCTS[u]){S.session=u+'-'+Date.now().toString(36);S.user=u;S.isAdmin=(u==='admin');['hdr-user','hdr-user2','hdr-user3','hdr-user4','hdr-user5','hdr-user6','home-user'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=u;});hideErr('login-err');renderTasks();toggleAdminUI();go('page-home');toast('登录成功，同一账号登录即同一会话');}
   else showErr('login-err','用户名或密码不正确，请重新输入。');
 });
 function logout(){S.session=null;S.user=null;clearFiles();go('page-login');toast('已退出本浏览器。任务保留：重新登录同一账号即回到原会话，7 天内可回看。');}
@@ -444,8 +448,7 @@ function uploadNext(){
   if(ok===0){showErr('upload-err','未找到可解析文献（0 篇）。请检查文件是否为文本型 PDF。本次任务不消耗当日额度（已返还）。');return;}
   if(ok<3){showErr('upload-err','可解析文献不足 3 篇：跨文献缺口识别至少需要 3 篇。可返回补充，或继续仅生成逐篇摘要（不进入缺口/选题阶段）。');return;}
   go('page-key');
-  setConfigModeUI(false);
-  toggleAdminUI();
+  prepareStartPage();
   document.getElementById('cost-estimate').textContent=`费用预估：约 ${(ok*1.5).toFixed(1)} 万 input tokens（${ok} 篇 × 约1.5万/篇），按管理员配置的 Key 计费。确认后开始。`;
 }
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -468,8 +471,8 @@ function testKey(){
   },900);
 }
 function saveConfig(){
+  S.keyConfigured=true;
   toast('✅ 全局 Key 已保存（原型演示）。user / demo 账号现在可直接使用。');
-  document.getElementById('btn-start').disabled=false;
   document.getElementById('key-err').classList.remove('show');
 }
 function startAnalysis(){

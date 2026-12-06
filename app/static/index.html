@@ -234,20 +234,14 @@ a{color:#c4b5fd}
 </div>
 </div>
 
-<!-- ============ 页4：配置 Key ============ -->
-<div id="page-key" class="page">
+<!-- ============ 页4：系统配置（admin 独立页，与「开始分析」平级） ============ -->
+<div id="page-config" class="page">
 <header><div class="inner"><span class="logo"><svg class="ic ic-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user3">user</b></span></div></header>
 <div class="container">
-<div class="step-bar" id="key-stepbar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
-<p style="margin-bottom:12px"><button class="btn secondary small" id="key-back" onclick="backFromKey()">← 返回上一步</button></p>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-home')">← 返回首页</button></p>
 <div class="card">
-<h2 id="key-title">系统配置（API Key）</h2>
-<div class="tips" id="key-tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
-<div id="user-key-note" class="hidden">
-<p class="muted">本工具使用<b>管理员（admin）统一配置</b>的 API Key，你无需自行配置或付费。</p>
-<p class="mini-note" id="user-key-hint" style="margin-top:8px"></p>
-</div>
-<div id="admin-config">
+<h2>系统配置（API Key）</h2>
+<div class="tips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M15 8l3 3M18 5l2 2"/></svg> <b>admin 配置说明：</b>在此配置全局 API Key 并「保存配置」，user / demo 账号登录后直接使用，无需各自配置。Key 服务端加密保存，绝不下发浏览器、不写入报告或日志。</div>
 <label>厂商</label>
 <select id="vendor" onchange="onVendorChange()"></select>
 <label>API Key</label>
@@ -258,11 +252,11 @@ a{color:#c4b5fd}
 <p class="mini-note" id="key-hint"></p>
 <div id="custom-base-row" class="hidden">
 <label>自定义 base_url（OpenAI 格式兼容）</label>
-<input type="text" id="custom-base" placeholder="https://your-host/v1" oninput="invalidateTest();refreshEstimate()">
+<input type="text" id="custom-base" placeholder="https://your-host/v1" oninput="invalidateTest()">
 </div>
 <label>模型</label>
-<select id="model" onchange="invalidateTest();refreshEstimate()"></select>
-<input type="text" id="custom-model" class="hidden" placeholder="输入模型名，例如 your-model" oninput="invalidateTest();refreshEstimate()">
+<select id="model" onchange="invalidateTest()"></select>
+<input type="text" id="custom-model" class="hidden" placeholder="输入模型名，例如 your-model" oninput="invalidateTest()">
 <div class="err-banner" id="key-err"></div>
 <div class="ok-banner" id="key-ok"></div>
 <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
@@ -270,15 +264,29 @@ a{color:#c4b5fd}
 <button class="btn" id="btn-save-key" onclick="saveConfig()">保存配置</button>
 <a class="btn secondary" id="vendor-docs" href="#" target="_blank" rel="noopener">获取 Key 教程 ↗</a>
 </div>
+<p class="muted" style="margin-top:14px">测试连接发送一条最小请求（约数百 token 上限、15s 超时）验证链路与 Key，消耗额度极小。思考型模型（reasoning）正文可能为空，只要连接与 Key 有效即视为成功。</p>
 </div>
-<p class="muted" style="margin-top:14px">测试连接发送一条最小请求（约数百 token 上限、15s 超时）验证链路与 Key，消耗额度极小。思考型模型（reasoning）正文可能为空，只要连接与 Key 有效即视为成功。测试成功后才能开始分析；修改配置后需重新测试。</p>
+</div>
+</div>
+
+<!-- ============ 页5：开始分析（普通用户/分析流程确认） ============ -->
+<div id="page-key" class="page">
+<header><div class="inner"><span class="logo"><svg class="ic ic-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg> 文献缺口分析工具</span><span class="user-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <b id="hdr-user6">user</b></span></div></header>
+<div class="container">
+<div class="step-bar"><div class="step">① 上传文献</div><div class="step on">② 开始分析</div><div class="step">③ 分析</div><div class="step">④ 报告</div></div>
+<p style="margin-bottom:12px"><button class="btn secondary small" onclick="go('page-upload')">← 返回上一步</button></p>
+<div class="card">
+<h2>开始分析</h2>
+<p class="muted">本工具使用<b>管理员（admin）统一配置</b>的 API Key，你无需自行配置或付费。</p>
+<p class="mini-note" id="user-key-hint" style="margin-top:8px"></p>
+<div id="key-missing-warn" class="hidden" style="color:#fca5a5;font-size:15px;font-weight:600;background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.5);border-radius:8px;padding:14px 16px;margin:12px 0">⚠️ 管理员尚未配置 API Key，当前无法开始分析。请联系管理员（admin 账号）登录后在「系统配置」中配置，再回来重试。</div>
 </div>
 <div class="card" id="start-card">
 <h2>开始分析前</h2>
 <p class="muted" id="cost-estimate" style="margin-bottom:6px">费用预估：正在计算…</p>
 <p class="mini-note" id="cost-detail"></p>
 <p style="margin:14px 0"><button class="btn" id="btn-start" onclick="startAnalysis()" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 19 12 6 21 6 3" fill="currentColor" stroke="none"/></svg> 确认费用并开始分析</button></p>
-<p class="muted">确认后任务异步运行，可离开页面；回来可从「最近任务」回看。跨文献缺口识别至少需要 3 篇可解析文献，不足时可选择仅生成摘要。中途模型错误会暂停并保留已完成篇目，换 Key 后可续跑，已完成篇目不重复计费。</p>
+<p class="muted">确认后任务异步运行，可离开页面；回来可从「最近任务」回看。跨文献缺口识别至少需要 3 篇可解析文献，不足时可选择仅生成摘要。中途模型错误会暂停并保留已完成篇目，已完成篇目不重复计费。</p>
 </div>
 <div class="demo-panel hidden">🎛 <b>演示开关（仅开发演示，默认隐藏）</b><br>
 <span class="mini-note">Key 无效 / 余额耗尽等错误由服务端 Mock 脚本注入（见 app/llm.py 顶部说明）。</span>
@@ -393,7 +401,6 @@ a{color:#c4b5fd}
 const S = {
   user: null,
   isAdmin: false,
-  configMode: false,
   vendors: [],
   meta: null,
   vendor: "zhipu",
@@ -450,7 +457,7 @@ function showOk(id, msg) {
 function setUser(name, isAdmin) {
   S.user = name;
   S.isAdmin = !!isAdmin;
-  ["hdr-user", "hdr-user2", "hdr-user3", "hdr-user4", "hdr-user5", "home-user"].forEach(function (id) {
+  ["hdr-user", "hdr-user2", "hdr-user3", "hdr-user4", "hdr-user5", "hdr-user6", "home-user"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.textContent = name;
   });
@@ -770,9 +777,8 @@ function uploadNext() {
     return;
   }
   S.summaryOnly = Number(S.upload.parsable_count) < 3;
-  S.configMode = false;
   go("page-key");
-  prepareKeyPage();
+  prepareStartPage();
 }
 
 function goConfig() {
@@ -780,20 +786,11 @@ function goConfig() {
     toast("仅 admin 账号可配置 API Key。");
     return;
   }
-  S.configMode = true;
-  go("page-key");
-  prepareKeyPage();
+  go("page-config");
+  prepareConfigPage();
 }
 
-function backFromKey() {
-  if (S.configMode) {
-    go("page-home");
-  } else {
-    go("page-upload");
-  }
-}
-
-/* ---------------- 配 Key ---------------- */
+/* ---------------- 系统配置（admin 独立页） ---------------- */
 async function loadVendors() {
   if (S.vendors.length) return;
   var data = await api("/api/vendors");
@@ -810,74 +807,61 @@ async function loadVendors() {
   }
 }
 
-async function prepareKeyPage() {
-  if (!S.configMode && (!S.upload || !S.upload.parsable_count)) {
-    toast("请先上传并解析文献");
-    go("page-upload");
-    return;
-  }
+async function prepareConfigPage() {
   hideErr("key-err");
   hideErr("key-ok");
-  document.getElementById("btn-start").disabled = true;
-  S.testOk = false;
   try {
     await loadVendors();
     var saved = await api("/api/keys");
-    S.isAdmin = !!saved.is_admin;
-    var adminConfig = document.getElementById("admin-config");
-    var userNote = document.getElementById("user-key-note");
-    var startCard = document.getElementById("start-card");
-    var title = document.getElementById("key-title");
     var keyInput = document.getElementById("apikey");
     var hint = document.getElementById("key-hint");
-    S.globalVendor = saved.vendor || (S.vendors[0] && S.vendors[0].key) || "zhipu";
-    S.globalModel = saved.model || "";
-
-    if (S.isAdmin) {
-      adminConfig.classList.remove("hidden");
-      userNote.classList.add("hidden");
-      title.textContent = "系统配置（API Key）";
-      if (saved.configured) {
-        hint.textContent = "已保存全局 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "，由 " + (saved.updated_by || "admin") + " 配置）。";
-        if (saved.vendor) {
-          S.vendor = saved.vendor;
-          document.getElementById("vendor").value = saved.vendor;
-          onVendorChange(false);
+    if (saved.configured) {
+      hint.textContent = "已保存全局 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "，由 " + (saved.updated_by || "admin") + " 配置）。";
+      if (saved.vendor) {
+        S.vendor = saved.vendor;
+        document.getElementById("vendor").value = saved.vendor;
+        onVendorChange(false);
+      }
+      if (saved.base_url && document.getElementById("custom-base")) {
+        document.getElementById("custom-base").value = saved.base_url;
+      }
+      if (saved.model) {
+        if (S.vendor === "custom") {
+          document.getElementById("custom-model").value = saved.model;
+        } else {
+          var modelSel = document.getElementById("model");
+          var exists = Array.prototype.some.call(modelSel.options, function (o) { return o.value === saved.model; });
+          if (exists) modelSel.value = saved.model;
         }
-        if (saved.base_url && document.getElementById("custom-base")) {
-          document.getElementById("custom-base").value = saved.base_url;
-        }
-        if (saved.model) {
-          if (S.vendor === "custom") {
-            document.getElementById("custom-model").value = saved.model;
-          } else {
-            var modelSel = document.getElementById("model");
-            var exists = Array.prototype.some.call(modelSel.options, function (o) { return o.value === saved.model; });
-            if (exists) modelSel.value = saved.model;
-          }
-        }
-      } else {
-        hint.textContent = "尚未配置全局 Key，请选择厂商、粘贴 Key 并「保存配置」。";
       }
     } else {
-      adminConfig.classList.add("hidden");
-      userNote.classList.remove("hidden");
-      title.textContent = "开始分析";
-      var uh = document.getElementById("user-key-hint");
-      if (saved.configured) {
-        uh.textContent = "当前全局 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "）。";
-        S.testOk = true;
-        document.getElementById("btn-start").disabled = false;
-      } else {
-        uh.textContent = "管理员尚未配置 API Key，暂无法开始分析。请联系 admin 配置后重试。";
-      }
+      hint.textContent = "尚未配置全局 Key，请选择厂商、粘贴 Key 并「保存配置」。";
     }
     keyInput.value = "";
-    if (startCard) startCard.classList.toggle("hidden", !!S.configMode);
-    var stepbar = document.getElementById("key-stepbar");
-    if (stepbar) stepbar.classList.toggle("hidden", !!S.configMode);
-    var backBtn = document.getElementById("key-back");
-    if (backBtn) backBtn.textContent = S.configMode ? "← 返回首页" : "← 返回上一步";
+  } catch (err) {
+    if (err.status !== 401) showErr("key-err", err.message);
+  }
+}
+
+async function prepareStartPage() {
+  hideErr("key-err");
+  var btn = document.getElementById("btn-start");
+  if (btn) btn.disabled = true;
+  try {
+    var saved = await api("/api/keys");
+    S.globalVendor = saved.vendor || "zhipu";
+    S.globalModel = saved.model || "";
+    var uh = document.getElementById("user-key-hint");
+    var warn = document.getElementById("key-missing-warn");
+    if (saved.configured) {
+      if (uh) uh.textContent = "当前全局 Key：" + (saved.key_hint || "****") + "（" + saved.vendor + " / " + saved.model + "）。";
+      if (warn) warn.classList.add("hidden");
+      if (btn) btn.disabled = false;
+    } else {
+      if (uh) uh.textContent = "";
+      if (warn) warn.classList.remove("hidden");
+      if (btn) btn.disabled = true;
+    }
     await refreshEstimate();
   } catch (err) {
     if (err.status !== 401) showErr("key-err", err.message);
@@ -902,12 +886,9 @@ async function saveConfig() {
       body: {vendor: S.vendor, base_url: getBaseUrl(), model: model, api_key: key}
     });
     showOk("key-ok", "✅ 全局 Key 已保存（" + (res.key_hint || "****") + "）。user / demo 账号现在可直接使用。");
-    S.testOk = true;
     S.globalVendor = res.vendor;
     S.globalModel = res.model;
-    document.getElementById("btn-start").disabled = false;
     document.getElementById("key-hint").textContent = "已保存全局 Key：" + (res.key_hint || "****") + "（" + res.vendor + " / " + res.model + "）。";
-    await refreshEstimate();
   } catch (err) {
     if (err.status !== 401) showErr("key-err", err.message);
   } finally {
@@ -947,7 +928,6 @@ function onVendorChange(resetModel) {
     }
   }
   invalidateTest();
-  refreshEstimate();
 }
 
 function getModel() {
@@ -967,8 +947,6 @@ function getBaseUrl() {
 
 function invalidateTest() {
   S.testOk = false;
-  var btn = document.getElementById("btn-start");
-  if (btn) btn.disabled = true;
   hideErr("key-ok");
 }
 
@@ -993,11 +971,9 @@ async function testKey() {
     if (res.ok) {
       showOk("key-ok", "✅ " + res.message);
       S.testOk = true;
-      document.getElementById("btn-start").disabled = false;
     } else {
       S.testOk = false;
-      showErr("key-err", "测试失败：" + res.message + " 修改后可直接重试，无需重新上传文献。");
-      document.getElementById("btn-start").disabled = true;
+      showErr("key-err", "测试失败：" + res.message + " 修改后可直接重试。");
     }
   } catch (err) {
     S.testOk = false;
@@ -1016,12 +992,10 @@ async function refreshEstimate() {
     if (detail) detail.textContent = "";
     return;
   }
-  var vendor = S.isAdmin ? S.vendor : (S.globalVendor || "zhipu");
-  var model = S.isAdmin ? getModel() : (S.globalModel || "");
   var qs = new URLSearchParams({
     count: String(S.upload.parsable_count || 0),
-    vendor: vendor,
-    model: model || "",
+    vendor: S.globalVendor || "zhipu",
+    model: S.globalModel || "",
     summary_only: S.summaryOnly ? "true" : "false"
   });
   try {
@@ -1039,13 +1013,6 @@ async function startAnalysis() {
   if (!S.upload || !S.upload.task_id) {
     showErr("key-err", "上传任务不存在，请返回重新上传。");
     return;
-  }
-  if (S.isAdmin) {
-    var model = getModel();
-    if (!model) {
-      showErr("key-err", "请填写或选择模型名。");
-      return;
-    }
   }
   hideErr("key-err");
   var btn = document.getElementById("btn-start");
@@ -1078,7 +1045,7 @@ async function startAnalysis() {
       showErr("key-err", msg);
     }
   } finally {
-    btn.disabled = S.testOk ? false : true;
+    btn.disabled = false;
     btn.innerHTML = btnHtml;
   }
 }

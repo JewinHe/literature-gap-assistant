@@ -137,3 +137,5 @@
 - [2026-12-06 12:08] v0.11 | 版本发布 | PM | 完成「API Key 全局配置」改造：app 升级 v0.11（auth/storage/main/static），prototype 升级 v0.5（同步改造 + 7 张截图重生成）；v0.10/v0.4 快照已入 versions/（app_auth/app_storage/app_main/app_static_index_v0.10_1206、prototype_v0.4_1206）；CHANGELOG 对照表与记录已更新；README/DEPLOY/06-MVP README 账号说明已同步；提交包重建 | 用户提示词 | app/、prototype.html、versions/、CHANGELOG.md、README.md、DEPLOY.md、提交包 | 提交 GitHub | 已确认
 
 - [2026-12-06 12:17] v0.11 | 范围变更 | 用户 → PM | 用户反馈 admin「系统配置」应为独立页：仅用于配置 API Key，配置完成后不出现「确认费用并开始分析」，顶部导航条（上传文献/开始分析/分析/报告）也不应出现。修订：admin 系统配置模式（configMode）下隐藏步骤条与「开始分析前」卡片，返回按钮改「返回首页」；普通用户分析流程（上传→开始分析）不受影响。app 与 prototype 同步 | 用户反馈 | app/static/index.html、prototype.html | 修订并重生成截图 | 已确认
+
+- [2026-12-06 12:41] v0.11 | 范围变更 | 用户 → PM | 用户反馈 admin Key 配置不应放在「开始分析」模块里。修订：将配 Key 页拆为两个独立页面——`page-config`（admin 独立系统配置页，仅厂商/模型/Key + 测试 + 保存，无步骤条、无开始分析）与 `page-key`（分析流程的「开始分析」确认页，只读展示全局 Key + 费用 + 开始按钮）。普通用户若 admin 未配置 Key，在开始分析页显示醒目红色警示「管理员尚未配置 API Key」。app 与 prototype 同步，截图重生成 | 用户反馈 | app/static/index.html、prototype.html | 修订并重生成截图 | 已确认
