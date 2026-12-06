@@ -117,3 +117,7 @@
 - [2026-12-01 14:12] v0.4 | 范围变更 | 用户 → PM | 用户指出作业缺少「github 临时公网链接」交付物。补齐：在 06-MVP/ 新增独立文件 `github临时公网链接.md`（仓库地址 + 可见性 + 内容清单），满足附录A「github 临时公网链接 + README + 测试报告」三件套 | 用户反馈 | 提交包 06-MVP/github临时公网链接.md | 提交 | 已确认
 
 - [2026-12-01 14:36] v0.4 | 需求与范围确认 | 用户 ↔ PM | 用户要求「检查作业内容，更新所有文件」。检查结果：① 提交包 过程证据/dialog.md 与 CHANGELOG.md 为打包时的旧副本，缺失后续（v0.4 同步、github 链接补齐）记录 → 已重新复制 ② 05-试用脚本.md 引用「原型 v0.1」过时 → 更新为 v0.4 并升版 v0.2（快照 versions/05-试用脚本_v0.1_1201.md）③ 其余文件（01–04、原型四版、app、测试报告、README、截图）逐一 md5 比对，均一致无需改动 | 全量比对 | 过程证据/、05-试用脚本.md、CHANGELOG.md | 重新同步提交包并推送 | 已确认
+
+- [2026-12-06 11:26] v0.11 | 需求与范围确认 | 用户 → PM | 用户指出老师要求「公网可访问的真实环境」（GitHub 代码仓库不够）。方案选型：Render 免费托管（用户 AskUserQuestion 选择）。已核对应用可部署性：环境变量驱动（LITGAP_DATA_DIR/SECRET_KEY/LLM_MOCK）、SSE+进程内 asyncio 单进程、X-Forwarded-For 正确取客户端 IP、/api/health 就绪、PDF 导出缺 Chrome 自动降级 | 用户反馈 + 代码核查 | render.yaml、DEPLOY.md、README.md | 准备部署配置并指导用户执行 Render 部署 | 已确认
+
+- [2026-12-06 11:26] v0.11 | 版本发布 | PM | 新增 `render.yaml`（Render Blueprint：runtime=python、build=pip install、start=uvicorn app.main:app --port $PORT、LITGAP_SECRET_KEY 自动生成、health=/api/health、autoDeploy）与 `DEPLOY.md`（注册→Blueprint→连接仓库→部署→验证→注意事项六节），README 增公网部署入口 | 用户提示词 | render.yaml、DEPLOY.md、README.md | 用户按 DEPLOY.md 注册 Render 并部署；拿到链接后回填 | 已确认

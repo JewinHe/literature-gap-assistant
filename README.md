@@ -28,6 +28,10 @@ python run_app.py            # http://localhost:8000
 
 测试账号 `admin` / `user`（密码 = 用户名 + 123）。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
 
+## 公网部署
+
+见 [DEPLOY.md](DEPLOY.md)：一键部署到 Render，获得公网可访问的真实环境（`https://…onrender.com`）。
+
 ## 工作纪律
 
 本项目遵循 `CLAUDE.md` 四条纪律：决策留痕（`dialog.md`）、纯文件版本管理（`versions/` + `CHANGELOG.md`）、代码开发三权分立（Dev/Test/Accept）、范围纪律。所有决策与迭代均有据可查。
