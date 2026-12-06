@@ -28,9 +28,12 @@ python run_app.py            # http://localhost:8000
 
 测试账号 `admin`（密码 `Admin123!@#`）/ `user`（`user123`）/ `demo`（`demo123`）。admin 登录后在「系统配置」配置全局 API Key 并保存，user / demo 直接使用。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
 
-## 公网部署
+## 公网访问
 
-见 [DEPLOY.md](DEPLOY.md)：一键部署到 Render，获得公网可访问的真实环境（`https://…onrender.com`）。
+已部署到 Render（免费 Web Service），公网可访问地址：**https://literature-gap-assistant.onrender.com/**
+
+- 老师/评审可直接打开使用；测试账号见上（`admin` 配置全局 API Key，`user` / `demo` 直接使用）。
+- 部署步骤见 [DEPLOY.md](DEPLOY.md)。
 
 ## 工作纪律
 

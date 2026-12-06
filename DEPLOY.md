@@ -53,9 +53,11 @@
 | PDF 导出 | 免费环境无 headless Chrome，点「导出 PDF」自动降级为「网页打印为 PDF」；docx 导出正常 |
 | 模型费用 | API Key 由 admin 统一配置；服务器成本由 Render 免费版承担 |
 
-## 五、拿到链接后
+## 五、当前部署地址（已上线）
 
-把最终公网链接回填到 `06-MVP/github临时公网链接.md`（或直接告诉老师），与 GitHub 仓库链接一并提交，即为「代码仓库 + 公网可访问真实环境」双交付。
+**公网可访问地址：https://literature-gap-assistant.onrender.com/**
+
+> 已完成部署并回填到 `06-MVP/github临时公网链接.md` 与 README，与 GitHub 仓库链接一并提交，即为「代码仓库 + 公网可访问真实环境」双交付。
 
 ## 六、故障排查
 

@@ -147,3 +147,5 @@
 - [2026-12-06 15:27] v0.11 | 版本发布 | PM | 用户确认「程序没问题了」，要求更新作业所有文档。已将六份文档同步到最终实现：API Key 由各用户 BYOK 改为 admin 全局配置（保存前测试、通过才落库并标记 verified、启动前校验）；账号 admin/user/demo（admin=Admin123!@#）；配 Key 环节移出主线、独立为 admin「系统配置」页。文档升版（01/02/04/05→v0.3，03/06→v0.2），改动前快照入 versions/，CHANGELOG 对照表与记录更新 | 用户提示词 | 01-06 文档、CHANGELOG.md、versions/ | 同步提交包并提交 GitHub | 已确认
 
 - [2026-12-06 16:34] v0.11 | 失败与阻塞 | PM | 尝试 cloudflared 本地隧道提供临时公网链接：隧道工具下载成功，但 quick tunnel 建隧道时被 Cloudflare 限流（429 Tunnelstore request failed），本地隧道方案失败。用户反馈 Render 的 Blueprint 收费、Web Service 免费。处置：DEPLOY.md 改为「New Web Service 免费手动配置」路径（build= pip install、start= uvicorn app.main:app --port $PORT、env=LITGAP_SECRET_KEY、Instance=Free），render.yaml 标注为仅参考 | 用户反馈 + 实测 | DEPLOY.md、render.yaml | 用户按免费 Web Service 路径部署 | 已确认
+
+- [2026-12-06 16:40] v0.11 | 版本发布 | 用户 ↔ PM | Render 免费 Web Service 部署成功，公网地址 https://literature-gap-assistant.onrender.com/（实测 /api/health 返回 HTTP 200 mock:false）。已把该公网链接回填到 06-MVP/github临时公网链接.md、06-MVP/README.md、根 README.md、DEPLOY.md | 用户提供链接 + 实测验证 | 06-MVP/github临时公网链接.md、06-MVP/README.md、README.md、DEPLOY.md | 提交 GitHub 完成双交付（代码仓库 + 公网环境） | 已确认
