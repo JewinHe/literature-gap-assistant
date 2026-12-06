@@ -151,3 +151,5 @@
 - [2026-12-06 16:40] v0.11 | 版本发布 | 用户 ↔ PM | Render 免费 Web Service 部署成功，公网地址 https://literature-gap-assistant.onrender.com/（实测 /api/health 返回 HTTP 200 mock:false）。已把该公网链接回填到 06-MVP/github临时公网链接.md、06-MVP/README.md、根 README.md、DEPLOY.md | 用户提供链接 + 实测验证 | 06-MVP/github临时公网链接.md、06-MVP/README.md、README.md、DEPLOY.md | 提交 GitHub 完成双交付（代码仓库 + 公网环境） | 已确认
 
 - [2026-12-06 18:01] v0.11 | 版本发布 | PM | 用户要求补充「免费版休眠与数据说明」。README 公网访问节 + DEPLOY.md 第四节补：15 分钟休眠冷启动 30–60s、临时磁盘重启/重新部署清空 admin Key 与上传数据（内置账号不丢）、免费额度、演示预热建议 | 用户反馈 | README.md、DEPLOY.md | 提交 GitHub | 已确认
+
+- [2026-12-06 18:05] v0.11 | 版本发布 | PM | 用户要求将项目所有内容更新到作业提交包。执行全量同步：01-06 文档、prototype（v0.5+四版快照）、app 源码、测试报告、测试脚本、dialog/CHANGELOG 逐一 md5 校验一致；04-PRD（含所有版本）重建为 v0.3 含三版；06-MVP 新增 DEPLOY.md + render.yaml 部署文件。提交包共 39 文件，结构完整、无垃圾文件 | 用户提示词 | 提交包全部文件 | 交付 | 已确认
