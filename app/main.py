@@ -410,6 +410,7 @@ async def login(body: LoginIn, request: Request):
     response = JSONResponse({
         "authenticated": True,
         "username": username,
+        "is_admin": username == "admin",
         "session_reused": reused,
         "session_note": "同一账号登录沿用同一会话",
         "session_expires_at": fmt_ts_full(expires),

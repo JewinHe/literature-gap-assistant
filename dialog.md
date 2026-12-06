@@ -139,3 +139,5 @@
 - [2026-12-06 12:17] v0.11 | 范围变更 | 用户 → PM | 用户反馈 admin「系统配置」应为独立页：仅用于配置 API Key，配置完成后不出现「确认费用并开始分析」，顶部导航条（上传文献/开始分析/分析/报告）也不应出现。修订：admin 系统配置模式（configMode）下隐藏步骤条与「开始分析前」卡片，返回按钮改「返回首页」；普通用户分析流程（上传→开始分析）不受影响。app 与 prototype 同步 | 用户反馈 | app/static/index.html、prototype.html | 修订并重生成截图 | 已确认
 
 - [2026-12-06 12:41] v0.11 | 范围变更 | 用户 → PM | 用户反馈 admin Key 配置不应放在「开始分析」模块里。修订：将配 Key 页拆为两个独立页面——`page-config`（admin 独立系统配置页，仅厂商/模型/Key + 测试 + 保存，无步骤条、无开始分析）与 `page-key`（分析流程的「开始分析」确认页，只读展示全局 Key + 费用 + 开始按钮）。普通用户若 admin 未配置 Key，在开始分析页显示醒目红色警示「管理员尚未配置 API Key」。app 与 prototype 同步，截图重生成 | 用户反馈 | app/static/index.html、prototype.html | 修订并重生成截图 | 已确认
+
+- [2026-12-06 13:11] v0.11 | 失败与阻塞 | 用户 → PM | 用户报告：admin 首次登录后首页不显示「系统配置」菜单，刷新后才出现。根因：`/api/auth/login` 响应漏返回 `is_admin` 字段（`/api/auth/me` 有），前端登录用 `setUser(data.username, data.is_admin)` 拿到 undefined → S.isAdmin=false → 卡片隐藏；刷新走 checkAuth(/api/auth/me) 才拿到正确值。修复：登录响应补 `is_admin: username == "admin"` | 代码排查 | app/main.py | 修复并验证 | 已确认
