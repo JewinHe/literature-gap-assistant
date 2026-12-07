@@ -10,7 +10,7 @@
 | 02-产品形态说明书.md | v0.3 | 2026-12-06 15:26 | versions/02-产品形态说明书_v0.2_1206.md |
 | 03-竞品分析报告.md | v0.2 | 2026-12-06 15:26 | versions/03-竞品分析报告_v0.1_1206.md |
 | 04-PRD.md | v0.3 | 2026-12-06 15:26 | versions/04-PRD_v0.2_1206.md |
-| prototype.html | v0.5 | 2026-12-06 12:00 | versions/prototype_v0.4_1206.html |
+| prototype.html | v0.6 | 2026-12-07 10:43 | versions/prototype_v0.5_1207.html |
 | 05-试用脚本.md | v0.3 | 2026-12-06 15:26 | versions/05-试用脚本_v0.2_1206.md |
 | 06-开发计划.md | v0.2 | 2026-12-06 15:26 | versions/06-开发计划_v0.1_1206.md |
 | app/（MVP 代码） | v0.12 | 2026-12-07 10:11 | versions/app_main_v0.11_1207.py |
@@ -216,3 +216,10 @@
 - 变更原因：用户新想法——免费托管临时盘重启会丢 admin 配置的 Key，改为在 Web Service 启动时通过环境变量传递模型配置。新增 `_seed_model_config_from_env()`：启动时读取 `LITGAP_LLM_VENDOR` / `LITGAP_LLM_API_KEY` / `LITGAP_LLM_BASE_URL`（可选）/ `LITGAP_LLM_MODEL`（可选），写入全局配置并标记 verified=1（环境变量为持久配置，重启不丢）；未设置则回退到 admin 页面配置（存 DB）
 - 对应 dialog.md 记录：2026-12-07 10:11 范围变更与版本发布记录
 - 回滚方法：从 versions/ 复制 app_main_v0.11_1207.py 回 app/main.py
+
+## v0.6 — 2026-12-07 10:43
+
+- 变更文件：prototype.html、01-需求确认清单.md、04-PRD.md、06-开发计划.md
+- 变更原因：把「环境变量配置 API Key」改动同步到原型与相关文档——原型系统配置页补充「也可通过环境变量 LITGAP_LLM_VENDOR/API_KEY/BASE_URL/MODEL 持久配置（重启不丢）」说明、版本徽标升 v0.6；01 PM2、04 五.4、06 技术选型补环境变量配置来源
+- 对应 dialog.md 记录：2026-12-07 10:43 版本发布记录
+- 回滚方法：从 versions/ 复制 prototype_v0.5_1207.html、01-需求确认清单_v0.3_1207.md、04-PRD_v0.3_1207.md、06-开发计划_v0.2_1207.md 回对应路径并去掉版本与日期后缀
