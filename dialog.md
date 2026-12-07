@@ -158,4 +158,6 @@
 
 - [2026-12-07 10:11] v0.12 | 范围变更 | 用户 ↔ PM | 实现方案：新增 `_seed_model_config_from_env()`，在应用启动（lifespan）时读取 LITGAP_LLM_VENDOR / LITGAP_LLM_API_KEY / LITGAP_LLM_BASE_URL（可选）/ LITGAP_LLM_MODEL（可选），写入 system_config 并标记 verified=1（环境变量为可信配置，重启不丢）；未设置则回退到 admin 页面配置。实测：设置环境变量后 GET /api/keys 返回 configured=true/verified=true/updated_by=环境变量 | 用户提示词 + 代码实现 | app/main.py、README.md、DEPLOY.md | 更新文档并重建提交包 | 已确认
 
+- [2026-12-07 10:35] v0.12 | 版本发布 | PM | 用户反馈登录后网页 MVP 版本号未更新。修复：app/static/index.html 顶栏徽标 MVP v0.11 → v0.12（与 app v0.12 对齐） | 用户反馈 | app/static/index.html | 同步提交包并推送 | 已确认
+
 - [2026-12-07 10:11] v0.12 | 失败与阻塞 | PM | 提交包目录 2026210406-何继文-缺口挖掘助手/ 再次被系统清理（第二次，仅剩空目录或消失，根目录源文件完好）。已再次重建 | 目录检查 | 提交包各文件 | 重建后交付 | 已确认
