@@ -26,7 +26,7 @@ pip install -r requirements.txt
 python run_app.py            # http://localhost:8000
 ```
 
-测试账号 `admin`（密码 `Admin123!@#`）/ `user`（`user123`）/ `demo`（`demo123`）。admin 登录后在「系统配置」配置全局 API Key 并保存，user / demo 直接使用。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
+测试账号 `admin`（密码 `Admin123!@#`）/ `user`（`user123`）/ `demo`（`demo123`）。全局 API Key 有两种配置方式：① **环境变量**（持久、重启不丢）：`LITGAP_LLM_VENDOR` / `LITGAP_LLM_API_KEY` / `LITGAP_LLM_BASE_URL`（可选）/ `LITGAP_LLM_MODEL`（可选）② admin 登录后在「系统配置」配置并保存（重启后丢失）。无真实 Key 时用 `LITGAP_LLM_MOCK=1` 端到端演示。
 
 ## 公网访问
 

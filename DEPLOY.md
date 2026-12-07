@@ -28,7 +28,13 @@
    | Key | Value |
    | --- | --- |
    | `LITGAP_SECRET_KEY` | 任意长随机字符串（用于加密保存 API Key） |
+   | `LITGAP_LLM_VENDOR` | 厂商，如 `zhipu` / `deepseek` / `openai` / `custom` |
+   | `LITGAP_LLM_API_KEY` | 你的真实 API Key |
+   | `LITGAP_LLM_BASE_URL`（可选） | 自定义厂商时填 base_url，如 `https://your-host/v1` |
+   | `LITGAP_LLM_MODEL`（可选） | 模型名，如 `glm-4-flash`（不填用厂商默认模型） |
    | `LITGAP_LLM_MOCK`（可选） | `1`（无真实 Key 时演示主线用，验证完可删） |
+
+   > 前四个环境变量用于**持久化全局 Key 配置**（解决免费版临时盘重启丢 Key 的问题）：应用启动时会自动读取并写入全局配置、标记为「已通过测试」。设了它们，就不必每次重启后让 admin 重新在页面里配 Key。
 
 6. 点 **Create Web Service**，等待构建（`pip install`）与部署完成。
 7. 部署完成后，Dashboard 该服务顶部显示公网链接，形如：
@@ -41,7 +47,8 @@
 
 - 浏览器打开上面的链接 → 出现「文献缺口分析工具」登录页。
 - 账号：`admin`（`Admin123!@#`，管理员）/ `user`（`user123`）/ `demo`（`demo123`）。
-- 先 `admin` 登录 → 「系统配置」里配置全局 API Key 并「保存配置」（保存前会自动测试连接，通过才落库）；之后 `user` / `demo` 登录直接上传 PDF → 开始分析 → 查看报告（无需各自填 Key）。
+- **推荐（重启不丢）**：用第 5 步的 `LITGAP_LLM_VENDOR` / `LITGAP_LLM_API_KEY` 等环境变量配置 Key，`user` / `demo` 登录直接上传 PDF → 开始分析 → 查看报告（无需各自填 Key）。
+- **可选（重启会丢）**：用 `admin` 登录在「系统配置」里配置 Key（保存前自动测试连接）；这种方式配置的 Key 在重启/重新部署后会被清空。
 - 无真实 Key 时，用 `LITGAP_LLM_MOCK=1` 验证主线能跑通。
 
 ## 四、免费版休眠与数据说明（如实告知）
@@ -57,11 +64,11 @@
 
 | 数据 | 命运 |
 | --- | --- |
-| admin 配置的全局 API Key（`system_config` 表） | ⚠️ 重新部署/重启后**丢失**，需 admin 重新登录「保存配置」 |
+| 全局 API Key（`system_config` 表） | 若用**环境变量**（`LITGAP_LLM_API_KEY` 等）配置则**不丢**；若用 admin 页面「保存配置」则重新部署/重启后**丢失** |
 | 上传的 PDF、任务、报告 | 丢失（产品本就有 7 天清理，影响小） |
 | 内置账号 admin / user / demo | 不丢（启动时自动重建） |
 
-> 注意：每次向 GitHub `main` 分支 push 都会触发 Render **Auto-Deploy → 重新部署 → 临时盘清空 → admin 的 Key 配置被清掉**。所以演示前记得确认 Key 是否还在。
+> 提示：每次向 GitHub `main` 分支 push 都会触发 Render **Auto-Deploy → 重新部署 → 临时盘清空**。因此**建议用环境变量配置 Key**（见第 5 步），这样重新部署后 Key 仍在，无需手动重配。
 
 ### 4.3 免费额度
 

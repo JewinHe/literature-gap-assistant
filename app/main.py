@@ -54,10 +54,30 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 MIN_PARSABLE = 3
 
 
+def _seed_model_config_from_env() -> None:
+    """启动时从环境变量读取全局模型配置并写入 system_config（verified=1）。
+
+    解决免费托管（如 Render）临时盘在重启/重新部署后丢失 admin 配置的 Key 的问题：
+    环境变量在 Web Service 重启后仍保留，作为持久化配置来源。
+    至少需设置 LITGAP_LLM_VENDOR + LITGAP_LLM_API_KEY；可选 LITGAP_LLM_BASE_URL / LITGAP_LLM_MODEL。
+    未设置时保持现状（由 admin 在「系统配置」里配置，存 DB）。
+    """
+    vendor = os.environ.get("LITGAP_LLM_VENDOR", "").strip().lower()
+    api_key = os.environ.get("LITGAP_LLM_API_KEY", "").strip()
+    if not vendor or not api_key:
+        return
+    base_url = os.environ.get("LITGAP_LLM_BASE_URL", "").strip()
+    model = os.environ.get("LITGAP_LLM_MODEL", "").strip()
+    if not model:
+        model = llm.default_model(vendor)
+    storage.save_model_config(vendor, base_url, model, api_key, "环境变量", verified=1)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     storage.init_db()
     auth.seed_users()
+    _seed_model_config_from_env()
     try:
         await asyncio.to_thread(cleanup.cleanup_once)
     except Exception:

@@ -153,3 +153,9 @@
 - [2026-12-06 18:01] v0.11 | 版本发布 | PM | 用户要求补充「免费版休眠与数据说明」。README 公网访问节 + DEPLOY.md 第四节补：15 分钟休眠冷启动 30–60s、临时磁盘重启/重新部署清空 admin Key 与上传数据（内置账号不丢）、免费额度、演示预热建议 | 用户反馈 | README.md、DEPLOY.md | 提交 GitHub | 已确认
 
 - [2026-12-06 18:05] v0.11 | 版本发布 | PM | 用户要求将项目所有内容更新到作业提交包。执行全量同步：01-06 文档、prototype（v0.5+四版快照）、app 源码、测试报告、测试脚本、dialog/CHANGELOG 逐一 md5 校验一致；04-PRD（含所有版本）重建为 v0.3 含三版；06-MVP 新增 DEPLOY.md + render.yaml 部署文件。提交包共 39 文件，结构完整、无垃圾文件 | 用户提示词 | 提交包全部文件 | 交付 | 已确认
+
+- [2026-12-07 10:11] v0.12 | 用户提示词全文 | 用户 → PM | 原文：「部署到Render的web service休眠重启后会导致admin配置的Key丢失，因此我有一个新想法，Key的配置想改成在WEB Service启动的时候通过环境变量传递给应用，至少需要设置四个环境变量，分别是厂商、API Key、自定义base_url和模型名称」 | 用户提供 | app/main.py（待改） | 实现环境变量持久化配置 | 已确认
+
+- [2026-12-07 10:11] v0.12 | 范围变更 | 用户 ↔ PM | 实现方案：新增 `_seed_model_config_from_env()`，在应用启动（lifespan）时读取 LITGAP_LLM_VENDOR / LITGAP_LLM_API_KEY / LITGAP_LLM_BASE_URL（可选）/ LITGAP_LLM_MODEL（可选），写入 system_config 并标记 verified=1（环境变量为可信配置，重启不丢）；未设置则回退到 admin 页面配置。实测：设置环境变量后 GET /api/keys 返回 configured=true/verified=true/updated_by=环境变量 | 用户提示词 + 代码实现 | app/main.py、README.md、DEPLOY.md | 更新文档并重建提交包 | 已确认
+
+- [2026-12-07 10:11] v0.12 | 失败与阻塞 | PM | 提交包目录 2026210406-何继文-缺口挖掘助手/ 再次被系统清理（第二次，仅剩空目录或消失，根目录源文件完好）。已再次重建 | 目录检查 | 提交包各文件 | 重建后交付 | 已确认

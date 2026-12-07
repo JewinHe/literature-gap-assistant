@@ -13,7 +13,7 @@
 | prototype.html | v0.5 | 2026-12-06 12:00 | versions/prototype_v0.4_1206.html |
 | 05-试用脚本.md | v0.3 | 2026-12-06 15:26 | versions/05-试用脚本_v0.2_1206.md |
 | 06-开发计划.md | v0.2 | 2026-12-06 15:26 | versions/06-开发计划_v0.1_1206.md |
-| app/（MVP 代码） | v0.11 | 2026-12-06 12:00 | versions/app_main_v0.10_1206.py |
+| app/（MVP 代码） | v0.12 | 2026-12-07 10:11 | versions/app_main_v0.11_1207.py |
 
 ## 变更记录格式
 
@@ -209,3 +209,10 @@
 - 变更原因：用户要求「更新作业所有内容」，将六份文档同步到最终实现——API Key 由各用户 BYOK 改为 admin 全局配置（保存前测试连接、通过才落库并标记 verified、启动前校验）；账号由 admin/user 改为 admin/user/demo（admin=Admin123!@#）；配 Key 环节从主线移除、独立为 admin「系统配置」页；试用脚本任务/访谈题相应更新
 - 对应 dialog.md 记录：2026-12-06 15:26 版本发布记录
 - 回滚方法：从 versions/ 复制 01-需求确认清单_v0.2_1206.md、02-产品形态说明书_v0.2_1206.md、03-竞品分析报告_v0.1_1206.md、04-PRD_v0.2_1206.md、05-试用脚本_v0.2_1206.md、06-开发计划_v0.1_1206.md 回项目根，去掉版本与日期后缀
+
+## v0.12 — 2026-12-07 10:11
+
+- 变更文件：app/main.py、README.md、DEPLOY.md
+- 变更原因：用户新想法——免费托管临时盘重启会丢 admin 配置的 Key，改为在 Web Service 启动时通过环境变量传递模型配置。新增 `_seed_model_config_from_env()`：启动时读取 `LITGAP_LLM_VENDOR` / `LITGAP_LLM_API_KEY` / `LITGAP_LLM_BASE_URL`（可选）/ `LITGAP_LLM_MODEL`（可选），写入全局配置并标记 verified=1（环境变量为持久配置，重启不丢）；未设置则回退到 admin 页面配置（存 DB）
+- 对应 dialog.md 记录：2026-12-07 10:11 范围变更与版本发布记录
+- 回滚方法：从 versions/ 复制 app_main_v0.11_1207.py 回 app/main.py
